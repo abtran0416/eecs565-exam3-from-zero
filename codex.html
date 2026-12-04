@@ -423,14 +423,14 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 </ol>
 </details>
 <blockquote>
-<p><strong>Exam traps.</strong> A packet's ACK flag, which marks an acknowledgment, is only a bit in the packet. It cannot replace a record of a permitted connection. TCP port 443 is a traffic clue. A port filter alone cannot verify the contents of a web request.</p>
+<p><strong>Exam traps.</strong> A packet's ACK flag, which marks an acknowledgment, is only a bit in the packet. It cannot replace a record of a permitted connection. A basic packet filter checks TCP ports like 80 (usual for HTTP) or 443 (usual for HTTPS). A port match tells you what number is in the header. Identifying the application takes additional evidence (L17 pp. 5, 15).</p>
 </blockquote>
 <div class="source">Course source: L17 Firewalls, pp. 2–21, especially pp. 5–15.</div>
 </section>
 <section class="study-block" id="permissions" aria-labelledby="permissions-title">
 <h2 id="permissions-title"><span class="block-time">05:25–05:50 Central</span>Database privileges, views, and roles</h2>
 <p>A <strong>database</strong> stores information. A <strong>database management system (DBMS)</strong> is the software that controls it. A <strong>table</strong> is a grid. One row describes one thing, and each column is a kind of information about it. <strong>Structured Query Language (SQL)</strong> is a language for asking the DBMS to read or change data. <code>SELECT</code> reads, <code>INSERT</code> adds rows, <code>UPDATE</code> edits data, and <code>DELETE</code> removes rows. <code>SELECT title FROM Books WHERE branch = 'East'</code> reads the title column for rows satisfying that branch condition.</p>
-<p><strong>What can this account do?</strong> Write down the <strong>subject</strong> (who), the <strong>object</strong> (what table, view, or column), and the <strong>operation</strong> (what action). A <strong>privilege</strong> permits that operation. Under <strong>discretionary access control (DAC)</strong>, an owner or authorized delegate can give access using <code>GRANT</code>. <code>WITH GRANT OPTION</code> also lets the recipient pass that privilege on. <code>REVOKE ... CASCADE</code> removes grants that depend on the revoked grant. <code>RESTRICT</code> refuses the revocation if it would have to remove a dependent grant. Follow independent surviving grant paths before deciding who keeps access.</p>
+<p><strong>What can this account do?</strong> Write down the <strong>subject</strong> (who), the <strong>object</strong> (what table, view, or column), and the <strong>operation</strong> (what action). A <strong>privilege</strong> permits that operation. Under <strong>discretionary access control (DAC)</strong>, an owner or authorized delegate can give access using <code>GRANT</code>. <code>WITH GRANT OPTION</code> also lets the recipient pass that privilege on. <code>REVOKE</code> takes a privilege back. The <strong>revokee</strong> is the account losing it. <strong>UPDATE 05:33 · Exam rule (L14 p. 19).</strong> “Revoke with CASCADE: any grants made by a revokee are also not in force.” <code>RESTRICT</code> makes the revocation fail if the recipient passed the privilege on. An independent SELECT grant can still give the revokee read access. <strong>Beyond the slides (PostgreSQL).</strong> An onward grant can survive if its giver keeps the grant option through another valid path.</p>
 <figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 86" role="img" aria-labelledby="grant-title"><title id="grant-title">Both Owner and Clerk give Reader the read privilege. The Owner gave Clerk the right to pass it on.</title>
 <rect x="12" y="35" width="122" height="38" rx="7"/><text x="73" y="59">Owner</text>
 <rect x="287" y="35" width="125" height="38" rx="7"/><text x="349" y="59">Clerk</text>
@@ -441,7 +441,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <figcaption>Arrows go from the person giving a permission to the person receiving it.</figcaption>
 </figure>
 
-<p><strong>Worked example.</strong> Use the three arrows above for <code>SELECT</code> on <code>Books</code>. The owner revokes the clerk's read access with <code>CASCADE</code>. Cross out Owner → Clerk, then Clerk → Reader because the second grant depended on the first. The independent Owner → Reader arrow survives. The clerk loses read access and the reader keeps it. Under <code>RESTRICT</code>, the same revocation would fail while the dependent grant remains.</p>
+<p><strong>Worked example.</strong> Use the three arrows above for <code>SELECT</code> on <code>Books</code>. The owner revokes the clerk's read access with <code>CASCADE</code>. Cross out Owner → Clerk. Then cross out Clerk → Reader: Clerk loses the grant option that supported that arrow. The independent Owner → Reader arrow survives. The clerk loses read access and the reader keeps it. Under <code>RESTRICT</code>, the same revocation fails, because Clerk has passed the privilege on to Reader.</p>
 <p><strong>Views and roles.</strong> A <strong>view</strong> is a named query that can expose selected rows and columns from underlying tables. For example, grant access to an East-branch titles view while withholding direct access to the full <code>Books</code> table. <strong>Role-based access control (RBAC)</strong> puts permissions in roles, which are named sets of responsibilities. Assign users to roles, assign permissions to roles, and check which authorized roles are <strong>active</strong> in the current session. A <strong>session</strong> is one period of using the system. A senior role can inherit a junior role's permissions when the hierarchy says it does. Combine the permissions of active roles and their inherited roles, subject to the constraints in the question.</p>
 <div class="table-wrap" role="region" aria-label="Database privileges, views, and roles table (scroll if needed)" tabindex="0">
 <table>
@@ -472,7 +472,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <li>Give a volunteer only the <code>title</code> column and only East-branch rows. What do you grant?</li>
 <li>A user is authorized for Reader and Auditor. Only Reader is active, and Reader inherits nothing. Can the user use an Auditor-only permission in this session?</li>
 <li>Senior Reader inherits Junior Reader. Junior Reader can use the East-branch view. What can active Senior Reader do?</li>
-<li>Return to the worked example and remove the owner's direct grant to Reader. An independently authorized second grantor gives Clerk SELECT on Books. Owner then revokes the original Owner → Clerk grant with CASCADE. Who can still read if the second grant gives (a) plain SELECT or (b) SELECT WITH GRANT OPTION?</li>
+<li>Return to the worked example and remove the owner's direct grant to Reader. An independently authorized second grantor gives Clerk SELECT on Books. Owner then revokes the original Owner → Clerk grant with CASCADE. In PostgreSQL, who can still read if the second grant gives (a) plain SELECT or (b) SELECT WITH GRANT OPTION?</li>
 </ol>
 <details>
 <summary>Reveal permissions answers</summary>
@@ -480,11 +480,11 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <li>Grant <code>SELECT</code> on a view that selects <code>title</code> and filters to East. Leave direct access to the base table unavailable to the volunteer.</li>
 <li>No. Auditor is currently inactive and there is no inheritance path to the permission.</li>
 <li>Senior Reader can use the view through the stated inheritance link.</li>
-<li>(a) Clerk can read. Reader loses the Clerk → Reader grant because Clerk lost the right to grant SELECT. (b) Both can read. Clerk keeps the right to grant SELECT through the second path, so the Clerk → Reader grant survives.</li>
+<li>(a) Clerk can read through the second grant. Reader loses access because plain SELECT gives Clerk read access only. (b) Both can read. The second grant gives Clerk authority to keep the Clerk → Reader grant in force.</li>
 </ol>
 </details>
 <blockquote>
-<p><strong>Exam traps.</strong> Holding read access does not confer the right to grant it. A view limits what it exposes. Existing access to the underlying table can still reveal the underlying data.</p>
+<p><strong>Exam traps.</strong> Holding read access does not confer the right to grant it. A view limits what it exposes. Existing access to the underlying table can still reveal the underlying data. A slide-worded true/false item such as “With CASCADE, grants made by the revokee are also revoked” is <strong>True</strong> (L14 p. 19). If a problem specifies another grant path, trace read access and grant authority through each surviving path.</p>
 </blockquote>
 <p class="source">Course source: L14 Database Security, pp. 10–28. <a href="https://www.postgresql.org/docs/current/sql-revoke.html">PostgreSQL REVOKE reference</a></p>
 </section>
@@ -514,7 +514,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 </tr>
 <tr>
 <td>A resolver, the service that looks up names, stores a forged answer and serves it again.</td>
-<td><strong>Domain Name System (DNS) cache poisoning</strong> corrupts saved answers. A one-off false reply may affect one client. <strong>DNS Security Extensions</strong> (DNSSEC) let resolvers validate signed data.</td>
+<td><strong>Domain Name System (DNS) cache poisoning</strong> corrupts saved answers. A one-off false reply may affect one client. Cache poisoning can involve either attacker position if the resolver accepts the forged answer (L15 pp. 5, 20, 31). An <strong>on-path</strong> attacker can observe the query. An <strong>off-path</strong> attacker lacks that visibility. <strong>DNS Security Extensions</strong> (DNSSEC) let resolvers validate signed data. |</td>
 </tr>
 <tr>
 <td>A new device receives its gateway settings from an unapproved server.</td>
@@ -522,7 +522,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 </tr>
 <tr>
 <td>Someone silently reads visible traffic, or sits in the path and alters it.</td>
-<td>Passive reading is <strong>sniffing</strong>. An <strong>on-path</strong> party can observe traffic between the endpoints and may interfere with it. Correctly authenticated encryption protects content and detects tampering.</td>
+<td>Passive reading is <strong>sniffing</strong>. An <strong>on-path</strong> party can observe traffic between the endpoints and may interfere with it. An <strong>off-path</strong> attacker cannot normally see that traffic but may still inject forged packets (L15 p. 5). Correctly authenticated encryption protects content and detects tampering. |</td>
 </tr>
 </tbody>
 </table>
@@ -546,7 +546,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 </figure>
 
 <p><strong>Worked example.</strong> After the handshake above, the client sends 24 bytes starting at sequence 701. Those bytes occupy positions 701 through 724, inclusive. Assuming all bytes arrive in order, the server sends ACK <strong>725</strong>. The server's own sending sequence is still <strong>1201</strong> if it has sent no payload.</p>
-<p><strong>Availability cases.</strong> <strong>Denial of service (DoS)</strong> exhausts a resource such as network capacity, connection slots, or processing time. <strong>Distributed DoS (DDoS)</strong> uses many sources, often a <strong>botnet</strong> of compromised devices. A <strong>SYN flood</strong> fills pending TCP slots. SYN cookies can validate completed handshakes without storing ordinary pending state per request. <strong>Reflection</strong> sends others' replies to a victim. <strong>Amplification</strong> increases traffic size. Its factor is total response bytes ÷ total request bytes. Historical Smurf combines both with ICMP echo traffic. Historical Ping of Death involves oversized reassembly. IPv4 total length is at most 65,535 bytes including the header. <strong>TCP session hijacking</strong> targets an existing connection. TCP impersonation during setup targets a new connection.</p>
+<p><strong>Availability cases.</strong> <strong>Denial of service (DoS)</strong> exhausts a resource such as network capacity, connection slots, or processing time. <strong>Distributed DoS (DDoS)</strong> uses many sources, often a <strong>botnet</strong> of compromised devices. A <strong>SYN flood</strong> fills pending TCP slots. SYN cookies can validate completed handshakes without storing ordinary pending state per request. <strong>Reflection</strong> sends others' replies to a victim. <strong>Amplification</strong> increases traffic size. Its factor is total response bytes ÷ total request bytes. L15 p. 28 gives a 60-byte DNS request and possible reply sizes of 512 bytes (IPv4) or 4,000 bytes (IPv6). The byte ratios are 512 ÷ 60 ≈ 8.5× and 4,000 ÷ 60 ≈ 66.7×. <strong>UPDATE 05:33 · Count reply messages.</strong> With one reply message per request, the response-count factor is 1×. One reply message can travel in more than one IP packet. Historical Smurf combines both with ICMP echo traffic. Historical Ping of Death involves oversized reassembly. IPv4 total length is at most 65,535 bytes including the header. <strong>TCP session hijacking</strong> targets an existing connection. TCP impersonation during setup targets a new connection.</p>
 
 <form class="exercise" id="ack-trace" data-js hidden>
   <h3>Compute the next ACK</h3>
@@ -564,6 +564,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <li>The server expects byte 725. It receives just an in-order FIN at sequence 725. What ACK number follows?</li>
 <li>A new device accepts a gateway address from a DHCP server that the network operator did not authorize. Which mechanism best fits?</li>
 <li>Several intermediaries send 360 bytes in reply to a total of 60 bytes of requests, and the replies go to a third party. Which ideas apply and what is the factor?</li>
+<li>Use the slide's DNS numbers. Assume each 60-byte request gets one 4,000-byte reply message. What is the byte amplification factor? What is the reply-message count factor?</li>
 </ol>
 <details>
 <summary>Reveal network attack answers</summary>
@@ -571,12 +572,13 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <li>ACK 726. FIN consumes one sequence position.</li>
 <li>Rogue DHCP. The unapproved server supplies the initial network settings.</li>
 <li>Reflection sends the replies to a third party. Amplification increases the traffic. The factor is 360 ÷ 60 = 6.</li>
+<li>4,000 ÷ 60 ≈ 66.7× by bytes. One reply message ÷ one request = 1× by message count.</li>
 </ol>
 </details>
 <blockquote>
 <p><strong>Exam trap.</strong> DNS time to live (TTL) sets how long an answer may be cached. A cached false answer can outlast the packet that delivered it.</p>
 </blockquote>
-<p class="source">Course source: L15 Network Attacks, pp. 2–33. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4">TCP sequence number rules</a> · <a href="https://www.rfc-editor.org/rfc/rfc791#section-3.1">IPv4 total length field</a></p>
+<p class="source">Course source: L15 Network Attacks, pp. 2–33. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4">TCP sequence number rules</a> · <a href="https://www.rfc-editor.org/rfc/rfc791#section-3.1">IPv4 total length field</a> · <a href="https://www.rfc-editor.org/rfc/rfc5452.html#section-9">DNS resolver countermeasures (RFC 5452 §9)</a> · <a href="https://www.rfc-editor.org/rfc/rfc8200.html#section-4.5">IPv6 fragmentation (RFC 8200 §4.5)</a></p>
 </section>
 <section class="study-block" id="controls" aria-labelledby="controls-title">
 <h2 id="controls-title"><span class="block-time">06:20–06:45 Central</span>TLS, SSH, and IPsec</h2>
@@ -972,8 +974,8 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
     <h2 id="reference-title">Quick reference</h2>
     <ul class="reference-list">
       <li><a href="#firewalls">Firewall rules</a> · Match direction, protocol, and both endpoints. Stop at the first matching rule. For a reply, reverse both address-and-port pairs and check the tracked flow.</li>
-      <li><a href="#permissions">SQL permissions</a> · Follow each surviving grant. Read permission and grant authority travel separately. In a role question, check active roles and inheritance.</li>
-      <li><a href="#attacks">TCP and denial of service</a> · Next in-order ACK = starting sequence + payload bytes + one for each SYN or FIN, wrapping at 2³². Amplification = response bytes ÷ request bytes.</li>
+      <li><a href="#permissions">SQL permissions</a> · Under the slide’s CASCADE rule (L14 p. 19), grants made by the revokee are cancelled too. Check each surviving path for read permission and grant authority. In a role question, check active roles and inheritance.</li>
+      <li><a href="#attacks">TCP and denial of service</a> · Next in-order ACK = starting sequence + payload bytes + one for each SYN or FIN, wrapping at 2³². Amplification = response bytes ÷ request bytes. One reply message per request gives a 1× response-count factor.</li>
       <li><a href="#controls">Secure channels</a> · Name the endpoints. TLS protects web data, SSH protects a remote shell, and IPsec protects selected IP packets. ESP tunnel mode with encryption leaves a new outer IP header visible.</li>
       <li><a href="#disclosure">Disclosure</a> · Identify which rows each result covers. For an exact average, multiply by the count to reconstruct the sum. Check whether releases together reveal more than intended. <a href="#tracker">Tracker</a>: count(C) = count(C1) − count(C1 AND NOT C2), and NOT (b AND c) = (NOT b) OR (NOT c).</li>
       <li><a href="#injection">SQL injection prevention</a> · Keep query structure fixed and bind values separately. Limit the account to the required privileges.</li>
@@ -985,7 +987,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <details><summary>What makes a firewall stateful?</summary><p>It remembers approved traffic flows and checks whether a later packet fits a flow and its state.</p></details>
 <details><summary>What does /24 mean in an IPv4 rule?</summary><p>The first 24 address bits must match. For 10.42.6.0/24, match 10.42.6 in the first three numbers.</p></details>
 <details><summary>When can a reader keep access after CASCADE?</summary><p>When a separate surviving grant still gives that reader the same privilege. Check delegation authority separately.</p></details>
-<details><summary>How do you tell ARP, DNS, and DHCP problems apart?</summary><p>ARP maps a local IP address to a hardware address. DNS maps a name to a result. DHCP supplies initial network settings.</p></details>
+<details><summary>How do you tell ARP, DNS, and DHCP problems apart?</summary><p>ARP maps a local IP address to a hardware address. DNS maps a name to a result. A forged cached DNS answer can affect later clients. The cache entry alone leaves the attacker’s position unknown. DHCP supplies initial network settings.</p></details>
 <details><summary>Which parts of a TCP trace advance the ACK?</summary><p>Add in-order data bytes and one for each SYN or FIN. An empty, standalone ACK consumes zero sequence positions.</p></details>
 <details><summary>What are the three certificate-based TLS 1.3 checks?</summary><p>Verify trust and hostname, verify the server&#x27;s handshake signature, and verify Finished.</p></details>
 <details><summary>What can you still see in an encrypted ESP tunnel?</summary><p>The outer IP packet identifies the tunnel endpoints, and the ESP header stays visible.</p></details>
@@ -1381,13 +1383,13 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <p><strong>B1. False.</strong> An ACK flag is a field in a packet. Connection tracking compares the packet against stored flow state.</p>
 <p><strong>B2. True.</strong> User-to-role assignment and role-to-permission assignment are separate relations.</p>
 <p><strong>B3. False.</strong> Released aggregates can leak information in combination even when each group passes the size threshold.</p>
-<p><strong>B4. True.</strong> A resolver can reuse a cached response for later clients until it expires or is removed.</p>
+<p><strong>B4. True.</strong> A resolver can reuse a cached response for later clients until it expires or is removed. The cache entry alone leaves the attacker's on-path or off-path position unknown (L15 pp. 5, 20).</p>
 <p><strong>B5. True.</strong> AH supplies integrity and origin authentication. It leaves the payload unencrypted.</p>
 <p><strong>B6. False.</strong> NAT rewrites addressing information. A firewall enforces rules that permit or block traffic.</p>
 <p><strong>B7. False.</strong> An audit log records what happened. An authorization check enforces permission before the update.</p>
-<p><strong>B8. True.</strong> Distributed describes traffic arriving from multiple sources. Amplification describes replies creating more traffic volume than triggered them.</p>
+<p><strong>B8. True.</strong> Distributed describes traffic from multiple sources. Amplification describes a gain in volume. One 4,000-byte reply to a 60-byte request gives about 66.7× by bytes and 1× by reply-message count (L15 p. 28).</p>
 <p><strong>B9. True.</strong> An old valid message can be replayed. A freshness check such as an expected sequence number can detect reuse.</p>
-<p><strong>B10. False.</strong> The filter admits the connection. The application still needs to keep user input separate from SQL instructions.</p>
+<p><strong>B10. False.</strong> A basic filter can admit TCP port 443 based on the header. A port match alone leaves the application unverified. The application still needs to keep user input separate from SQL instructions (L17 pp. 5, 15).</p>
 </div>
 </div>
 <div class="source">Course sources for A and B: L14 pp. 5–9, 17–28, 36–46 · L15 pp. 6–13, 17–20, 22–31 · L16 pp. 2–5, 7–13, 15–16 · L17 pp. 4–11, 16–19 · Mini-Project 4.</div>
@@ -1435,7 +1437,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <h4 id="mock-c2-database-grants">C2 · Database grants</h4>
 <p><strong>a.</strong> C can read (1). C cannot grant that right because B passed along ordinary <code>SELECT</code> only (1).</p>
 <p><strong>b.</strong> The restricted revoke fails (1). A granted the owner's privilege onward, so there is a dependent grant (1).</p>
-<p><strong>c.</strong> Remove A → B (1) and B → C (1). B loses the grant option that supported the onward grant.</p>
+<p><strong>c.</strong> Remove A → B (1) and B → C (1). L14 p. 19 applies CASCADE to the grants made by the revokee. A’s grant to B falls. That removes the grant option supporting B’s grant to C. <strong>UPDATE 05:33.</strong> The same result follows in PostgreSQL because B’s independent grant gives read access only.</p>
 <p><strong>d.</strong> B alone among the three can still read (1). Owner → B remains as an independent path (1).</p>
 <p><strong>e.</strong> B cannot pass it on (1). The surviving grant supplies only <code>SELECT</code> (1).</p>
 <div class="source">Course source: L14 pp. 17–21.</div>
