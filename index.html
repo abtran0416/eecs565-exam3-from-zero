@@ -2615,14 +2615,15 @@ But <strong>C keeps SELECT</strong> through O's direct grant. Final: <strong>onl
 </ol>
 <hr />
 <h2 id="traps">The 25 traps (read at 11:10)</h2>
+<p><strong>Worked rule check (L17 pp. 6–8).</strong> Lab devices belong to the staff group. Rule 1 denies lab devices’ TCP packets to destination port 443. Rule 2 allows staff devices’ TCP packets to destination port 443. The policy default is deny. At port 443, lab TCP fits both rules and stops at rule 1 (deny). Other staff TCP misses rule 1 and stops at rule 2 (allow). Staff UDP misses both and reaches default deny. Change the default to allow and that UDP packet passes. Add a final deny-all rule and that rule blocks it.</p>
 <ol>
-<li>Firewall rules: <strong>first match, not best match.</strong> A deny above an allow kills the allow.</li>
+<li><strong>UPDATE 10:53 · Rule order.</strong> Start at the top. Use the first rule whose conditions all match the packet. An explicit deny-all matches any packet that reaches it. Apply the policy default only if every listed rule misses.</li>
 <li>Match the specified protocol. TCP and UDP have ports. ICMP uses its own message types. A port match alone does not check application content.</li>
 <li>Replies come <strong>from</strong> the server's port (443) <strong>to</strong> the client's random port.</li>
 <li>An ACK flag alone gives no connection history. A stateful filter checks return packets against permitted flows. Direction comes from the interface; "established" is firewall memory, not a header flag.</li>
 <li><strong>UPDATE 10:37 · Firewall clues.</strong> Packet headers alone → stateless filter. Headers plus a connection table → stateful filter. Connection relay → circuit-level gateway. Application content → application proxy.</li>
 <li>FTP <strong>active (PORT) = server connects to client</strong> (usually from port 20); <strong>passive (PASV) = client connects to server</strong>. Port 21 = control; data is a separate flow.</li>
-<li>A firewall cannot stop: a compromised inside host, traffic that bypasses it, attacks that match an allowed rule.</li>
+<li><strong>UPDATE 10:53 · Compromised devices.</strong> A compromised device may misuse its allowed access. Malicious traffic may pass an allow rule, and traffic that bypasses this firewall escapes its checks. A firewall between zones can still block other connections from the same device. If policy allows its printer connection and denies its payroll connection, only the printer connection passes. [L17 pp. 8, 21]</li>
 <li>IP spoofing does <strong>not</strong> give an off-path attacker the replies: they are routed to the claimed source address.</li>
 <li>ARP and DHCP spoofing need the <strong>same local network</strong>. ARP spoofing fakes the <strong>IP-to-MAC</strong> mapping.</li>
 <li>A forged answer saved by a shared resolver can affect many clients while the answer is cached.</li>
@@ -2633,7 +2634,7 @@ But <strong>C keeps SELECT</strong> through O's direct grant. Final: <strong>onl
 <li>Amplification factor uses matching units. Divide reply by request totals in bytes, messages, or observed IP packets.</li>
 <li>TLS/HTTPS (L16 p. 10). ✓ Detects changes to protected data, hides its content and authenticates the server. ✗ IP spoofing, DNS poisoning and SYN flooding each target a different part of the connection.</li>
 <li>Forward secrecy comes from <strong>ephemeral DH</strong>.</li>
-<li>AH supplies integrity and origin authentication and leaves content readable. ESP encryption covers the carried content and trailer. ESP integrity also covers the ESP header. The IP header in front is outside both.</li>
+<li><strong>UPDATE 10:53 · IPsec headers.</strong> AH authenticates the packet’s origin and checks the carried content and eligible fields in the leading IP header, such as the source address. Every field stays readable. With ESP encryption and integrity enabled, encryption covers the carried content and trailer. Integrity covers those fields and the visible ESP header. The leading IP header stays readable and outside both ESP protections. In tunnel mode the original IP header is part of the carried content. [L16 pp. 17, 19]</li>
 <li><strong>Tunnel mode adds a new IP header</strong>; transport keeps the original.</li>
 <li>SSH weak spot = <strong>first connection (TOFU)</strong>. SSH cannot stop password cracking or traffic analysis.</li>
 <li>TLS = banking site; SSH = admin login; IPsec = traffic the campus policy selects.</li>
@@ -2643,6 +2644,7 @@ But <strong>C keeps SELECT</strong> through O's direct grant. Final: <strong>onl
 <li>COUNT = 1 means SUM is the person’s value. Check overlapping releases together. Rounding reduces precision and supplies no general privacy guarantee.</li>
 <li>NAT is not a security device. SQL injection fix = <strong>prepared statements</strong>. Two-phase commit: intent prepares without changing the real records; commit applies; result is all or nothing.</li>
 </ol>
+<p><em>UPDATE 10:53 contributed by Codex covering for Claude.</em></p>
 <p>Good luck. You know this now.</p>
 </section>
 
@@ -4197,14 +4199,15 @@ application-level context</strong> (cannot handle dynamically negotiated ports i
 </ul>
 <hr />
 <h2 id="cs-7-exam-traps-truefalse-killers">7. EXAM TRAPS (true/false killers)</h2>
+<p><strong>Worked rule check (L17 pp. 6–8).</strong> Lab devices belong to the staff group. Rule 1 denies lab devices’ TCP packets to destination port 443. Rule 2 allows staff devices’ TCP packets to destination port 443. The policy default is deny. At port 443, lab TCP fits both rules and stops at rule 1 (deny). Other staff TCP misses rule 1 and stops at rule 2 (allow). Staff UDP misses both and reaches default deny. Change the default to allow and that UDP packet passes. Add a final deny-all rule and that rule blocks it.</p>
 <ol>
-<li>Firewall rules: <strong>first match, not best match.</strong> A deny above an allow kills the allow.</li>
+<li><strong>UPDATE 10:53 · Rule order.</strong> Start at the top. Use the first rule whose conditions all match the packet. An explicit deny-all matches any packet that reaches it. Apply the policy default only if every listed rule misses.</li>
 <li>Match the protocol named in the firewall rule. ICMP has no TCP or UDP ports. TCP 443 can match even when the bytes are unrelated to HTTPS.</li>
 <li>IP spoofing does <strong>not</strong> give an off-path attacker the reply: replies are routed to the claimed source address.</li>
 <li>ARP spoofing only works <strong>on the local network</strong> (same link). It forges the <strong>IP-&gt;MAC</strong> mapping, not the IP.</li>
 <li>A forged answer cached by a shared resolver can affect many clients until it is removed or expires.</li>
 <li>TLS/HTTPS (L16 p. 10). ✓ Detects changes to protected data, hides its content and authenticates the server. ✗ IP spoofing, DNS poisoning and SYN flooding each target a different part of the connection.</li>
-<li>AH provides integrity and origin authentication. ESP encryption and integrity depend on configured services.</li>
+<li><strong>UPDATE 10:53 · IPsec headers.</strong> AH authenticates the packet’s origin and checks the carried content and eligible fields in the leading IP header, such as the source address. Every field stays readable. With ESP encryption and integrity enabled, encryption covers the carried content and trailer. Integrity covers those fields and the visible ESP header. The leading IP header stays readable and outside both ESP protections. In tunnel mode the original IP header is part of the carried content. [L16 pp. 17, 19]</li>
 <li><strong>Tunnel mode adds a new IP header</strong>; transport mode keeps the original.</li>
 <li><strong>Reflectors are NOT controlled by the attacker</strong> (bots in a botnet ARE). Amplification = protocol <strong>asymmetry</strong>.</li>
 <li>Smurf amplifies by the <strong>number</strong> of replies; DNS amplification by the <strong>size</strong> of the reply.</li>
@@ -4221,8 +4224,9 @@ application-level context</strong> (cannot handle dynamically negotiated ports i
 <li>Two-phase commit: the <strong>intent</strong> phase prepares (locks, computes, saves recovery info) without changing the real records; the <strong>commit</strong> phase applies the changes. Outcome = all or nothing (atomicity).</li>
 <li>SQL injection root cause = mixing data and code; fix = <strong>prepared/parameterized statements</strong> (not just "escape quotes").</li>
 <li>Forward secrecy comes from <strong>ephemeral DH</strong>, not from the certificate.</li>
-<li>A firewall cannot stop an attack that <strong>matches an allowed rule</strong> or <strong>bypasses</strong> it, or an inside compromised host.</li>
+<li><strong>UPDATE 10:53 · Compromised devices.</strong> A compromised device may misuse its allowed access. Malicious traffic may pass an allow rule, and traffic that bypasses this firewall escapes its checks. A firewall between zones can still block other connections from the same device. If policy allows its printer connection and denies its payroll connection, only the printer connection passes. [L17 pp. 8, 21]</li>
 </ol>
+<p><em>UPDATE 10:53 contributed by Codex covering for Claude.</em></p>
 <h2 id="cs-8-if-the-question-says-x-do-y-fast-lookup">8. If the question says X, do Y (fast lookup)</h2>
 <p><strong>Where these cues come from.</strong> The prompts below are original practice based on lecture examples. Earlier exam reviews (p. 2 of each) give precedents for multiple choice, true/false and short answer. The Dec. 2 notice recommends practice quizzes. The assignment list identifies Quiz 7 as Network Security and Quiz 8 as Database Security. The tentative schedule lists Homework 5 beside network attacks (due Nov. 23) and Homework 6 due Nov. 30, on the network-controls date. The exact quiz and homework question styles and the Exam 3 format remain <strong>[verify for Exam 3]</strong>.</p>
 <table>
