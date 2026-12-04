@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A two-sided EECS 565 study reference covering database security, network threats, secure communication and firewalls.">
+  <title>EECS 565 Exam 3 cheat sheet</title>
+  <link rel="stylesheet" href="sheet.css">
+</head>
+<body>
+  <header class="toolbar">
+    <a href="index.html">Study guide</a>
+    <button type="button" id="print-sheet">Print cheat sheet</button>
+  </header>
+  <aside class="print-help" aria-label="Printing and exam rules">
+    <strong>Print setup</strong>
+    <p>US Letter · portrait · two-sided · flip on long edge · turn off browser headers and footers.</p>
+    <p>Study copy. The <a href="https://canvas.ku.edu/courses/201896/discussion_topics/959708">December 2 instructor announcement</a> confirms database and network security. <a href="https://canvas.ku.edu/courses/201896/modules/items/5032891">Exam 2</a> allowed one double-sided US Letter sheet. Exam 3 note permission and typed-note rules are still unconfirmed.</p>
+  </aside>
+  <main aria-label="Two-sided cheat sheet">
+    <article class="sheet" aria-labelledby="sheet-front-title">
+      <header class="sheet-header">
+        <div>
+          <p class="eyebrow">EECS 565 · Exam 3 study reference</p>
+          <h1 id="sheet-front-title">Database security</h1>
+        </div>
+        <p class="side">Front · L14</p>
+      </header>
+      <div class="cue-strip">
+        <span><b>Who can do this?</b> Privileges</span>
+        <span><b>Which fields can I see?</b> Views</span>
+        <span><b>What can totals reveal?</b> Inference</span>
+      </div>
+      <div class="columns">
+        <section class="column" aria-labelledby="control-title">
+          <h2 id="control-title">Access and integrity</h2>
+          <div class="block">
+            <h3>Start with the request</h3>
+            <div class="flow" aria-label="A subject asks to perform an action on an object. The database policy decides whether to allow it.">
+              <span><b>Subject</b><small>app or user</small></span><i aria-hidden="true">→</i>
+              <span><b>Action</b><small>read, change</small></span><i aria-hidden="true">→</i>
+              <span><b>Object</b><small>table, row, field</small></span><i aria-hidden="true">→</i>
+              <span><b>Policy</b><small>allow or deny</small></span>
+            </div>
+            <p>A <b>database</b> stores records. A <b>DBMS</b> is the software that manages and checks access to them. A <b>relation</b> is a table. A <b>tuple</b> is a row. An <b>attribute</b> is a column.</p>
+          </div>
+          <div class="block">
+            <h3>Security goals and supporting controls</h3>
+            <dl class="terms">
+              <dt>Confidentiality</dt><dd>Only allowed people can learn the data. A leak can be direct or inferred.</dd>
+              <dt>Integrity</dt><dd>Physical = stable storage. Logical = consistent records. Element = correct values.</dd>
+              <dt>Availability</dt><dd>Authorized users can get service. Use backups, recovery and capacity controls.</dd>
+              <dt>Assurance</dt><dd>Build confidence that controls actually work. Audit logs help reconstruct who did what.</dd>
+            </dl>
+            <p><b>Recovery logs</b> support crash recovery. <b>Locks</b> coordinate updates. <b>Two-phase commit</b> has each participant prepare, then commit or abort together.</p>
+            <p><b>Entity integrity</b> means a primary key identifies one row and is unique and non-null. <b>Referential integrity</b> means a non-null foreign key must match an existing referenced key. <b>Domain constraints</b> set allowed types, values or ranges.</p>
+          </div>
+          <div class="block">
+            <h3>SQL as an access vocabulary</h3>
+            <table>
+              <caption class="sr-only">Common SQL actions</caption>
+              <tbody>
+                <tr><th scope="row">SELECT</th><td>Read fields. WHERE narrows rows.</td></tr>
+                <tr><th scope="row">INSERT / UPDATE / DELETE</th><td>Add / change / remove rows.</td></tr>
+                <tr><th scope="row">CREATE / ALTER / DROP</th><td>Make / change / remove database objects.</td></tr>
+                <tr><th scope="row">COUNT / SUM / AVG</th><td>Count / total / average values across selected records.</td></tr>
+              </tbody>
+            </table>
+            <p><b>Least privilege</b> gives only the operations and data the job needs. <b>Separation of duties</b> splits responsibilities, such as request and approval.</p>
+          </div>
+          <div class="block">
+            <h3>DAC and privilege delegation</h3>
+            <p><b>Discretionary access control (DAC)</b> lets an owner or authorized grantor share an object. <b>GRANT</b> gives an action on an object. <b>WITH GRANT OPTION</b> adds permission to delegate it. <b>REVOKE</b> removes the relevant grant.</p>
+            <div class="flow" aria-label="The owner gave grant option to Jo and Rae. Each separately granted read permission to Kai.">
+              <span><b>Owner</b></span><i aria-hidden="true">→</i><span><b>Jo, Rae</b><small>may read and share</small></span><i aria-hidden="true">→</i><span><b>Kai</b><small>may read via either</small></span>
+            </div>
+            <p><b>CASCADE</b> also removes dependent grants. <b>RESTRICT</b> refuses a revoke that would remove dependent grants. If Rae’s grant is independent and still valid, Kai keeps access even when the path through Jo is gone.</p>
+          </div>
+          <div class="block">
+            <h3>Views and narrowly scoped grants</h3>
+            <p>A <b>view</b> presents a saved query as a table. Grant access to the view so a reader can see just the needed rows or columns. Review base-table grants too. <b>Column privileges</b> can allow an action on particular fields.</p>
+            <div class="flow" aria-label="A base table has title, room and private contact fields. A public view exposes title and room.">
+              <span><b>Base table</b><small>title · room · private contact</small></span><i aria-hidden="true">→</i>
+              <span><b>Public view</b><small>title · room</small></span>
+            </div>
+          </div>
+        </section>
+        <section class="column" aria-labelledby="disclosure-title">
+          <h2 id="disclosure-title">Roles and disclosure</h2>
+          <div class="block">
+            <h3>Role-based access control (RBAC)</h3>
+            <div class="flow" aria-label="User assignments connect people to roles. Permission assignments connect roles to actions on objects.">
+              <span><b>Users (U)</b><small>Maya</small></span><i aria-hidden="true">→</i>
+              <span><b>Roles (R)</b><small>librarian</small></span><i aria-hidden="true">→</i>
+              <span><b>Permissions (P)</b><small>update catalog</small></span>
+            </div>
+            <p><b>UA</b> links users to roles. <b>PA</b> links permissions to roles. A <b>session (S)</b> is the current use of the system by one user. It activates a subset of that user’s allowed roles. Effective rights come from active roles and their inherited permissions.</p>
+            <dl class="terms">
+              <dt>Hierarchy</dt><dd>A senior role inherits a junior role’s permissions. A manager can inherit staff rights.</dd>
+              <dt>Mutual exclusion</dt><dd>Roles are restricted from being held or used together. Check whether the rule is about assignment or activation.</dd>
+              <dt>Cardinality</dt><dd>Cap the number of users in a role.</dd>
+              <dt>Prerequisite</dt><dd>Require one role before another can be assigned.</dd>
+            </dl>
+          </div>
+          <div class="block">
+            <h3>Three ways private facts get out</h3>
+            <table>
+              <caption class="sr-only">Common disclosure mechanisms</caption>
+              <tbody>
+                <tr><th scope="row">Direct</th><td>A query exposes a sensitive item or a tiny group tied to a person.</td></tr>
+                <tr><th scope="row">Indirect</th><td>Allowed results or outside facts together reveal a sensitive item.</td></tr>
+                <tr><th scope="row">Tracker</th><td>Separately allowed totals can be combined to infer a small group that would be blocked if asked for directly.</td></tr>
+              </tbody>
+            </table>
+            <p><b>Inference</b> means learning a protected fact by reasoning from other allowed facts. <b>Aggregation</b> summarizes records into totals, counts or averages. An aggregate can still tell you about an individual.</p>
+            <div class="flow calculation" aria-label="Two fictional inventory totals differ by seven. The difference reveals the contribution of one omitted box.">
+              <span><b>All boxes</b><small>42 items</small></span><i aria-hidden="true">−</i>
+              <span><b>All except one</b><small>35 items</small></span><i aria-hidden="true">=</i>
+              <span><b>Omitted box</b><small>7 items</small></span>
+            </div>
+            <p><b>Memory cue</b> · Total is size × average. Subtract totals to compare groups. The math uses sets of rows with the same units and a known difference.</p>
+            <p>Removing names still leaves <b>linkable clues</b> when characteristics are unusual or can be joined with another source. Disclosure can reveal an exact value, a bound, a negative result, existence, or a likely value.</p>
+          </div>
+          <div class="block">
+            <h3>Protecting released answers</h3>
+            <dl class="terms">
+              <dt>Suppress</dt><dd>Hide small or sensitive results. Per-query checks can miss what two allowed groups reveal together.</dd>
+              <dt>Track</dt><dd>Consider earlier queries, overlapping groups and what a user could learn. More protection takes more work.</dd>
+              <dt>Disguise</dt><dd>Use controlled noise, rounding or coarser buckets. Exact answers become less useful and possibly less revealing.</dd>
+              <dt>Partition</dt><dd>Release grouped answers with fewer selectable slices of the underlying records.</dd>
+            </dl>
+          </div>
+          <div class="block bridge">
+            <h3>Before you subtract totals</h3>
+            <p>Mark the rows each answer includes. Check that both sizes pass. Cross out shared rows. One row left means one value revealed. Several rows left means a combined value.</p>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <div>Answer pattern · Name the subject, object, action and control. Explain one remaining risk.</div>
+        <div>Study copy · L14 pp. 15–28, 32–46 · Exam 3 notes permission unconfirmed Dec 2.</div>
+      </footer>
+    </article>
+
+    <article class="sheet" aria-labelledby="sheet-back-title">
+      <header class="sheet-header">
+        <div>
+          <p class="eyebrow">EECS 565 · Exam 3 study reference</p>
+          <h2 class="sheet-title" id="sheet-back-title">Network security</h2>
+        </div>
+        <p class="side">Back · L15–L17</p>
+      </header>
+      <div class="cue-strip">
+        <span><b>Local delivery broken?</b> ARP</span>
+        <span><b>Too busy to serve?</b> Availability</span>
+        <span><b>Which rule matches first?</b> Stop there</span>
+      </div>
+      <div class="columns">
+        <section class="column" aria-labelledby="threat-title">
+          <h2 id="threat-title">L15 · Network threats</h2>
+          <div class="block">
+            <h3>Follow the layers</h3>
+            <div class="flow stack" aria-label="Application data rides in transport, IP, and link envelopes.">
+              <span>Message</span><i aria-hidden="true">→</i><span>TCP or UDP</span><i aria-hidden="true">→</i><span>IP packet</span><i aria-hidden="true">→</i><span>Local frame</span>
+            </div>
+            <p>Message = <b>what</b>. Port = <b>which app endpoint</b>. IP = <b>which network endpoint</b>. MAC = <b>which local next hop</b>. <b>TCP</b> provides ordered, reliable bytes. <b>UDP</b> sends independent datagrams.</p>
+            <p><b>Passive</b> observes. An <b>active man-in-the-middle (MITM)</b> is on the path and can change, add or drop traffic. <b>Off-path</b> generally cannot see that flow. Control of a <b>compromised host</b> lets an attacker change what it sends.</p>
+          </div>
+          <div class="block">
+            <h3>Match the false claim</h3>
+            <table>
+              <caption class="sr-only">Network spoofing targets and effects</caption>
+              <tbody>
+                <tr><th scope="row">ARP</th><td>Maps local next-hop IPv4 to MAC. A false binding misdirects frames on the local link.</td></tr>
+                <tr><th scope="row">IP</th><td>Source field claims where traffic came from. A forged source can mislead trust or redirect replies. ICMP redirect claims a different next hop.</td></tr>
+                <tr><th scope="row">TCP</th><td>Spoofing impersonates a peer. Hijacking abuses an existing session’s state. TCP reliability fields provide no cryptographic identity proof.</td></tr>
+                <tr><th scope="row">DNS</th><td>Client asks a recursive resolver, which uses its cache or gets the record from authoritative servers. A false reply misdirects a lookup. A poisoned cache can misdirect later clients.</td></tr>
+                <tr><th scope="row">DHCP</th><td>Provides local IP configuration such as address, gateway and resolver. A rogue server can give bad settings. DHCP leases can also run out, leaving new devices without addresses.</td></tr>
+              </tbody>
+            </table>
+            <p><b>Eavesdrop</b> reads. <b>Tamper</b> changes. <b>Spoof</b> impersonates. <b>Replay</b> resends old valid traffic.</p>
+          </div>
+          <div class="block">
+            <h3>TCP setup and the cost of waiting</h3>
+            <div class="flow" aria-label="A normal TCP handshake is SYN, SYN plus ACK, then ACK.">
+              <span>SYN</span><i aria-hidden="true">→</i><span>SYN + ACK</span><i aria-hidden="true">→</i><span>ACK</span>
+            </div>
+            <p><b>Sequence number</b> labels a byte-stream position. <b>ACK</b> names the next expected position. SYN consumes one. A client SYN at 40 is acknowledged with 41. A server SYN at 90 is acknowledged with 91.</p>
+            <p><b>FIN</b> ends one direction normally. <b>RST</b> resets a connection. A <b>SYN flood</b> fills space reserved for unfinished handshakes.</p>
+          </div>
+          <div class="block">
+            <h3>Denial of service (DoS)</h3>
+            <p><b>DoS</b> makes a service unavailable. <b>DDoS</b> uses distributed sources, often compromised devices in a botnet. Name the bottleneck: bandwidth, memory, processing time, or connection slots.</p>
+            <dl class="terms">
+              <dt>Crash</dt><dd>A bug fails on unusual input. Ping of Death is a historical packet-handling bug.</dd>
+              <dt>Flood</dt><dd>Traffic fills available capacity. ICMP, UDP or SYN traffic can stress different resources.</dd>
+              <dt>Reflection</dt><dd>Third parties reply toward a false claimed source.</dd>
+              <dt>Amplification</dt><dd>A small request leads to a much larger response volume. DNS amplification and Smurf are named examples.</dd>
+            </dl>
+            <p><b>Match defenses</b> · Patch for crashes. Filter invalid source addresses at a boundary to reduce spoofed traffic. Separate a full link, a full waiting queue and exhausted address leases.</p>
+          </div>
+        </section>
+        <section class="column" aria-labelledby="protocol-title">
+          <h2 id="protocol-title">L16 · Secure communication</h2>
+          <div class="block">
+            <h3>Find the trust boundary</h3>
+            <div class="flow" aria-label="End-to-end data remains protected from application client through router to application server.">
+              <span>Endpoint A</span><i aria-hidden="true">→</i><span>Router</span><i aria-hidden="true">→</i><span>Endpoint B</span>
+            </div>
+            <p><b>Link encryption</b> protects one hop. A forwarding point may see plaintext before protecting the next link. <b>End-to-end</b> protects data across the path between the selected endpoints. Ask where decryption happens.</p>
+            <p><b>Confidentiality</b> hides data. <b>Integrity</b> detects alteration. <b>Authentication</b> checks who controls the peer identity. <b>Freshness</b> helps prevent replay. Encryption on its own does not establish all of these.</p>
+          </div>
+          <div class="block">
+            <h3>TLS · Protect an application connection</h3>
+            <p><b>Handshake</b> agrees on protection, establishes shared keys and normally authenticates the web server. <b>Records</b> carry protected application data. TLS 1.3 uses authenticated encryption. Client authentication is optional.</p>
+            <div class="flow" aria-label="Negotiate keys, authenticate the peer, confirm the handshake with Finished, then protect application records.">
+              <span>Set keys</span><i aria-hidden="true">→</i><span>Verify peer</span><i aria-hidden="true">→</i><span>Finished</span><i aria-hidden="true">→</i><span>Protect records</span>
+            </div>
+            <p><b>Certificate</b> binds the public key to a name. Check trust chain, hostname and validity. <b>CertificateVerify</b> proves control of its private key. <b>Finished</b> confirms the handshake transcript using a key derived for that handshake.</p>
+            <p><b>Forward secrecy</b> protects past sessions if a long-term key later leaks and temporary session secrets are gone. Older RSA key exchange lacked this property.</p>
+            <p><b>Limits</b> · Endpoints can read plaintext. IP addresses, timing and volume can remain visible. Verified TLS can reject the wrong server identity after a poisoned DNS lookup. It leaves DNS, IP routing and network availability to other controls.</p>
+          </div>
+          <div class="block">
+            <h3>SSH · Protect remote login and related traffic</h3>
+            <p>SSH establishes an encrypted transport. The <b>host key</b> identifies the server. A trusted host certificate or previously verified key helps check it. <b>Trust on first use (TOFU)</b> saves the accepted key for comparison next time. An unexpected change calls for independent verification. The <b>user credential</b> separately authenticates the person.</p>
+          </div>
+          <div class="block">
+            <h3>IPsec · Protect selected IP traffic</h3>
+            <p>A <b>security association (SA)</b> records agreed settings and keys for one traffic direction. <b>Internet Key Exchange (IKE)</b> authenticates peers and sets up keying. <b>Encapsulating Security Payload (ESP)</b> supports encryption and integrity. <b>Authentication Header (AH)</b> authenticates and checks integrity without encrypting.</p>
+            <div class="packets" aria-label="Compare encrypted ESP transport and tunnel layouts.">
+              <div><b>Transport</b><span>Original IP header</span><span class="protected">TCP/UDP + data</span></div>
+              <div><b>Tunnel</b><span>New outer IP header</span><span class="protected">Entire original IP packet</span></div>
+            </div>
+            <p>Shading marks the part protected by ESP. Outer routing headers remain visible. A <b>remote-access VPN</b> joins a client to a network. A <b>site-to-site VPN</b> connects two network gateways, often using tunnel mode.</p>
+          </div>
+          <div class="block bridge">
+            <h3>L17 · First matching rule decides</h3>
+            <div class="flow" aria-label="Try rule one, skip if it does not match, stop at the first match.">
+              <span>Read packet</span><i aria-hidden="true">→</i><span>Test row</span><i aria-hidden="true">→</i><span>Match? Stop</span>
+            </div>
+            <p><b>Default deny</b> catches everything else. Move it before an allow and the later row cannot act. <b>Stateless</b> checks the packet’s fields. <b>Stateful</b> can check the known connection as well.</p>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">L15 pp. 5–16, 21–33 · L16 pp. 6–10, 16–20 · L17 pp. 4–15</footer>
+    </article>
+  </main>
+  <script>
+    document.querySelector('#print-sheet').addEventListener('click', () => window.print());
+  </script>
+</body>
+</html>

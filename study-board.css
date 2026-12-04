@@ -1,0 +1,36 @@
+:host {
+  --ink: #182438;
+  --muted: #536178;
+  --line: #dce3ee;
+  --accent: #284fc9;
+  --accent-dark: #203ca2;
+  --radius: 16px;
+  --topic: #3155b5;
+  --tone: #edf2ff;
+  display: block;
+  color: var(--ink);
+  color-scheme: light;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+:host([data-color="green"]) {
+  --topic: #126859;
+  --tone: #e5f5ef;
+}
+
+:host([data-color="purple"]) {
+  --topic: #6841a0;
+  --tone: #f1ebfc;
+}
+
+:host([data-color="rust"]) {
+  --topic: #874621;
+  --tone: #fff0e5;
+}
+
+summary { cursor: pointer; font-weight: 700; }
+
+@media print {
+  .lab { break-inside: avoid; }
+  .lab-switch, .lab-check { display: none; }
+}

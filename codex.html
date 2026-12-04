@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A 05:00 study plan for EECS 565 Exam 3 with worked examples, flashcards, a quiz, and a practice exam.">
+<meta name="description" content="A 05:00 study plan for EECS 565 Exam 3 with illustrated worked examples, a quiz, and a practice exam.">
 <title>EECS 565 Exam 3 from zero · Codex</title>
 <!-- Embedded font license
 Copyright 2020 Braille Institute of America, Inc.
@@ -256,9 +256,19 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
   .dg svg { min-width: 0; }
 }
 </style>
+<link rel="stylesheet" href="study-visuals.css">
+<script defer src="visual-guide/visuals.js"></script>
+<script defer src="study-visuals.js"></script>
 </head>
 <body>
 <a class="skip" href="#morning">Skip to the study plan</a>
+<nav class="study-navigation" aria-label="Exam 3 study routes">
+  <div>
+    <a href="index.html">Full lesson</a>
+    <a href="codex.html" aria-current="page">Shorter lesson</a>
+    <a href="visual-guide/index.html#visuals">Visual atlas</a>
+  </div>
+</nav>
 <header class="bar">
   <div class="wrap bar-inner">
     <a class="brand" href="#top">EECS 565</a>
@@ -273,7 +283,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <div id="top" class="hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="course-line">05:00 Central · Fri, Dec 4</span>
+      <span class="course-line">05:00–08:10 suggested study route</span>
       <h1>EECS 565 Exam&nbsp;3 from zero</h1>
       <p class="lede">Start with the firewall rule table. Then learn database permissions, network attacks, and the safeguards that stop them.</p>
       <div class="hero-links">
@@ -318,6 +328,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
   </section>
   <section class="study-block" id="firewalls" aria-labelledby="firewalls-title">
 <h2 id="firewalls-title"><span class="block-time">05:00–05:25 Central</span>Firewalls and return traffic</h2>
+<div class="lesson-board" data-study-board="where-rules-act" data-color="rust"></div>
 <p>A <strong>network</strong> connects devices so they can send data. A <strong>packet</strong> is a unit of data in transit. A firewall is a checkpoint that uses a traffic policy to decide what crosses a boundary. <strong>Source</strong> is where a packet came from. <strong>Destination</strong> is where it is going. An <strong>Internet Protocol (IP) address</strong> identifies a network location. A <strong>port</strong> is a number a transport protocol uses to identify a service or connection endpoint. A <strong>protocol</strong> is an agreed set of communication rules. <strong>TCP</strong> provides an ordered, reliable stream between two endpoints. <strong>UDP</strong> sends separate messages without setting up a connection or guaranteeing delivery.</p>
 <figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 96" role="img" aria-labelledby="fw-title"><title id="fw-title">Example firewall policy: allow Internet traffic to the public web server on TCP 443. Deny traffic from the public web server to the private payroll server.</title>
 <path d="M160 24H209m-8-6 8 6-8 6M488 24H537m-8-6 8 6-8 6M160 72H209m-8-6 8 6-8 6M488 72H513m0-7v14"/>
@@ -429,6 +440,11 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 </section>
 <section class="study-block" id="permissions" aria-labelledby="permissions-title">
 <h2 id="permissions-title"><span class="block-time">05:25–05:50 Central</span>Database privileges, views, and roles</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/database-access.webp" width="1200" height="800" loading="lazy" decoding="async" alt="A staff badge sits next to a drawer full of cards and a second, locked drawer.">
+  <figcaption><strong>One badge can open one drawer</strong>A role groups privileges. A view limits which rows or columns are visible. A grant option allows a privilege to be passed on.</figcaption>
+</figure>
+<div class="lesson-board" data-study-board="view-cutout" data-color="green"></div>
 <p>A <strong>database</strong> stores information. A <strong>database management system (DBMS)</strong> is the software that controls it. A <strong>table</strong> is a grid. One row describes one thing, and each column is a kind of information about it. <strong>Structured Query Language (SQL)</strong> is a language for asking the DBMS to read or change data. <code>SELECT</code> reads, <code>INSERT</code> adds rows, <code>UPDATE</code> edits data, and <code>DELETE</code> removes rows. <code>SELECT title FROM Books WHERE branch = 'East'</code> reads the title column for rows satisfying that branch condition.</p>
 <p><strong>What can this account do?</strong> Write down the <strong>subject</strong> (who), the <strong>object</strong> (what table, view, or column), and the <strong>operation</strong> (what action). A <strong>privilege</strong> permits that operation. Under <strong>discretionary access control (DAC)</strong>, an owner or authorized delegate can give access using <code>GRANT</code>. <code>WITH GRANT OPTION</code> also lets the recipient pass that privilege on. <code>REVOKE ... CASCADE</code> removes grants that depend on the revoked grant. <code>RESTRICT</code> refuses the revocation if it would have to remove a dependent grant. Follow independent surviving grant paths before deciding who keeps access.</p>
 <figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 86" role="img" aria-labelledby="grant-title"><title id="grant-title">Both Owner and Clerk give Reader the read privilege. The Owner gave Clerk the right to pass it on.</title>
@@ -490,6 +506,11 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 </section>
 <section class="study-block" id="attacks" aria-labelledby="attacks-title">
 <h2 id="attacks-title"><span class="block-time">05:50–06:20 Central</span>Network attacks and the TCP handshake</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/packet-labels.webp" width="1200" height="800" loading="lazy" decoding="async" alt="A blue envelope holds a green envelope, which holds a purple card.">
+  <figcaption><strong>Three labels, three different jobs</strong>The outer frame reaches the next device. The IP packet names the destination. The transport header identifies the service.</figcaption>
+</figure>
+<div class="lesson-board" data-study-board="attack-clues" data-color="blue"></div>
 <p>A <strong>local link</strong> connects devices through equipment such as a switch or Wi-Fi access point. A <strong>MAC address</strong> identifies a device's interface on that link. A <strong>router</strong> forwards IP packets between networks. The <strong>default gateway</strong> is the usual router for destinations outside the local network. A <strong>cache</strong> stores results for reuse. Name what the receiver trusted and the harm when that trust failed.</p>
 <div class="table-wrap" role="region" aria-label="Network attacks and the TCP handshake table (scroll if needed)" tabindex="0">
 <table>
@@ -580,6 +601,11 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 </section>
 <section class="study-block" id="controls" aria-labelledby="controls-title">
 <h2 id="controls-title"><span class="block-time">06:20–06:45 Central</span>TLS, SSH, and IPsec</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/protected-message.webp" width="1200" height="800" loading="lazy" decoding="async" alt="A letter is visible at both ends of a conveyor and inside a closed case in the middle.">
+  <figcaption><strong>Find where the message becomes readable</strong>An encrypted connection protects data between its endpoints. A proxy that terminates TLS can read the message there.</figcaption>
+</figure>
+<div class="lesson-board" data-study-board="two-tls-checks" data-color="purple"></div>
 <p><strong>Encryption</strong> uses a value called a <strong>key</strong> to turn readable data into a form that requires the right key to read. TLS encrypts web data with shared secret keys. For a <strong>digital signature</strong>, a separate private key signs and the matching public key verifies. <strong>Link</strong> protection covers one hop, like laptop to Wi-Fi access point. <strong>End-to-end</strong> protection covers the path between its chosen endpoints. <strong>Replay</strong> repeats an old valid message. Counters can detect repeats.</p>
 <div class="table-wrap" role="region" aria-label="TLS, SSH, and IPsec table (scroll if needed)" tabindex="0">
 <table>
@@ -662,6 +688,11 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 </section>
 <section class="study-block" id="disclosure" aria-labelledby="disclosure-title">
 <h2 id="disclosure-title"><span class="block-time">06:55–07:15 Central</span>Database disclosure and inference</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/aggregate-report.webp" width="1200" height="800" loading="lazy" decoding="async" alt="Individual ballots go into a locked box beside a public report tile.">
+  <figcaption><strong>The ballots are hidden. The result is public.</strong>Two totals can expose one missing value when the groups differ by exactly one record.</figcaption>
+</figure>
+<div class="lesson-board" data-study-board="count-or-total" data-color="green"></div>
 <p>A <strong>sensitive</strong> fact is one that should be limited to approved people. The release goal is to protect those facts while keeping useful precision. In a <strong>statistical database</strong>, a user can receive an <strong>aggregate</strong>, a summary such as a count, total, or average. A field may be sensitive on its own, only in combination with another, or because it came from a sensitive source. <strong>Direct disclosure</strong> gives away the sensitive fact in an answer. <strong>Indirect disclosure</strong>, also called inference, happens when an answer and other knowledge together reveal it. A leak can reveal existence, a range, a likely value, or the fact that a value is absent.</p>
 <figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 82" role="img" aria-labelledby="privacy-title"><title id="privacy-title">An all-group count of eight minus an overlapping group count of seven reveals one event in the single remaining row.</title>
 <rect x="10" y="14" width="209" height="51" rx="7"/><text x="114" y="37">All 12 rows</text><text class="small" x="114" y="54">8 opted in</text>
@@ -849,6 +880,10 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 </section>
 <section class="study-block" id="injection" aria-labelledby="injection-title">
 <h2 id="injection-title"><span class="block-time">07:15–07:30 Central</span>SQL injection prevention</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/bound-value.webp" width="1200" height="800" loading="lazy" decoding="async" alt="An input value and database instructions travel in separate channels.">
+  <figcaption><strong>Keep instructions and data separate</strong>The SQL statement has a fixed structure. A bound value fills a parameter without becoming part of the SQL syntax.</figcaption>
+</figure>
 <p>A web application reads values from a form and may ask a database for matching data. <strong>SQL injection</strong> is what happens when input intended to be a value is instead interpreted as part of the database command. The command has <strong>structure</strong>, including which table to use and what condition to test. A <strong>parameter</strong> is a separate slot for a data value. A <strong>prepared statement</strong> holds the command structure fixed. <strong>Binding</strong> supplies the value for that slot through the database driver, the library the application uses to communicate with the DBMS.</p>
 <figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 90" role="img" aria-labelledby="sql-title"><title id="sql-title">A fixed lookup command and the separate form value for its one parameter arrive at the database through separate inputs.</title>
 <rect x="12" y="8" width="286" height="32" rx="6"/><text x="155" y="29">Fixed lookup with a value slot</text>
@@ -885,6 +920,14 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 </section>
 <section class="study-block" id="integrity" aria-labelledby="integrity-title">
 <h2 id="integrity-title"><span class="block-time">07:30–07:45 Central</span>Database integrity and recovery</h2>
+<figure class="study-diagram study-branch">
+  <figcaption><strong>A transfer has two valid outcomes</strong>For a $10 transfer from balances of $50 and $20, keep both updates together.</figcaption>
+  <ol>
+    <li><strong>Before</strong><span>The committed balances are $50 and $20.</span></li>
+    <li><strong>Commit</strong><span>Both updates complete, leaving $40 and $30.</span></li>
+    <li><strong>Abort and recover</strong><span>Undo the uncommitted transfer so balances return to $50 and $20.</span></li>
+  </ol>
+</figure>
 <p>The database can enforce who is allowed to write and still lose correctness if a permitted change is interrupted halfway. A <strong>transaction</strong> is a set of related operations that must succeed or fail as a unit. <strong>Commit</strong> makes the change final. <strong>Rollback</strong> undoes the transaction's effects. The lecture breaks the decision into an <strong>intent</strong> phase and a <strong>commit</strong> phase. During intent, prepare and check what has to change and record enough recovery information. After a successful preparation, commit the unit of work. A <strong>recovery log</strong> records changes or decisions the DBMS can use after a failure.</p>
 <figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 85" role="img" aria-labelledby="tx-title"><title id="tx-title">A transaction prepares its changes, then either commits all related changes or recovers without the partial result.</title>
 <rect x="12" y="23" width="196" height="43" rx="7"/><text x="110" y="50">Prepare the whole change</text>
@@ -945,6 +988,14 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 </section>
 <section class="study-block" id="review" aria-labelledby="review-title">
 <h2 id="review-title"><span class="block-time">07:45–08:10 Central</span>Mixed check</h2>
+<figure class="study-diagram">
+  <figcaption><strong>Draw before you answer</strong>Use the information in each question to choose a small sketch.</figcaption>
+  <ol>
+    <li><strong>Follow a packet</strong><span>Draw a boundary and label both ends, then apply the rule or match saved state.</span></li>
+    <li><strong>Follow a grant</strong><span>Draw who gave each privilege. Check which independent paths still remain.</span></li>
+    <li><strong>Compare two reports</strong><span>List the included rows side by side before subtracting totals.</span></li>
+  </ol>
+</figure>
 <p>Answer on paper in 12 minutes. For each short response, name the observation, the mechanism, and what it tells you. Use the remaining time to correct each miss and redo it without looking. These questions are original. Earlier exam reviews list multiple choice, true/false, and short answer.</p>
 <ol>
 <li><strong>Multiple choice.</strong> A branch permits outbound HTTPS from office devices. An inbound server reply is allowed only when it belongs to an existing permitted flow. Which mechanism makes that distinction? A. NAT alone. B. Stateful filtering. C. An outbound destination-port rule. D. Database role inheritance.</li>
@@ -1078,6 +1129,14 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
   </section>
   <section id="mock" class="exam" aria-labelledby="mock-title">
     <h2 id="mock-title">Full practice exam</h2>
+<figure class="study-diagram study-flow">
+  <figcaption><strong>Use the mock as a practice loop</strong>The durations and point totals here are for practice.</figcaption>
+  <ol>
+    <li><strong>Set a timer</strong><span>Use the duration printed at the start of this mock.</span></li>
+    <li><strong>Answer on paper</strong><span>Draw the trace or table before checking any key.</span></li>
+    <li><strong>Check your reasoning</strong><span>Mark the step where your answer went wrong, then retry that problem.</span></li>
+  </ol>
+</figure>
     <p><a href="pdf/PRACTICE-EXAM.pdf">Print the practice exam</a></p>
     <div class="exam-note">
 <p><strong>50 minutes · 100 practice points · Answer on separate paper.</strong></p>
