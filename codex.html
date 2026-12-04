@@ -700,7 +700,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 </ol>
 </details>
 <blockquote>
-<p><strong>Exam trap.</strong> DNS time to live (TTL) sets how long an answer may be cached. A cached false answer can outlast the packet that delivered it.</p>
+<p><strong>UPDATE 06:41 · Read the DNS evidence.</strong> DNS time to live (TTL) sets how long an answer may be cached. After a planned address change, a resolver can still return the old address until its cached copy expires. For cache poisoning, look for evidence that the resolver stored a forged answer. A certificate name mismatch tells you the reached server failed the browser's requested-name check. (L15 pp. 17–20, L16 pp. 9–10.)</p>
 </blockquote>
 <p class="source">Course source: L15 Network Attacks, pp. 2–33. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4">TCP sequence number rules</a> · <a href="https://www.rfc-editor.org/rfc/rfc791#section-3.1">IPv4 total length field</a> · <a href="https://www.rfc-editor.org/rfc/rfc5452.html#section-9">DNS resolver countermeasures (RFC 5452 §9)</a> · <a href="https://www.rfc-editor.org/rfc/rfc8200.html#section-4.5">IPv6 fragmentation (RFC 8200 §4.5)</a></p>
 <section id="tcp-ack-gap" aria-labelledby="tcp-ack-gap-title">
@@ -1306,7 +1306,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
     <div class="exam-note">
 <p><strong>50-minute practice timer · 100 practice points · Answer on separate paper.</strong></p>
 <p>For this practice run, use one double-sided letter-size sheet and work without a calculator. Spend <strong>8 minutes</strong> on A, <strong>10</strong> on B, <strong>29</strong> on C, and <strong>3</strong> checking your work. Keep the answer key closed until the timer ends.</p>
-<p><strong>UPDATE 05:48 · Exam 3 lecture window.</strong> Friday, December 4, noon–12:50 p.m. Central (Dec. 2 course announcement and <a href="https://classes.ku.edu/Classes/CourseSearch.action?classesSearchText=EECS%20565&amp;searchTerm=4269">KU Fall 2026 class 20012</a>). Eaton 2, allotted working time, question formats, and aid rules remain <strong>[verify for Exam 3]</strong>. This mock follows the earlier reviews (Exam 1 and 2, p. 2 of each) and uses original questions and point weights.</p>
+<p><strong>UPDATE 05:48 · Exam 3 lecture window.</strong> Friday, December 4, noon–12:50 p.m. Central (Dec. 2 course announcement and <a href="https://classes.ku.edu/Classes/CourseSearch.action?classesSearchText=EECS%20565&amp;searchTerm=4269">KU Fall 2026 class 20012</a>). Eaton 2, allotted working time, question formats, and aid rules remain <strong>[verify for Exam 3]</strong>. This mock follows the earlier reviews (Exam 1 and 2, p. 2 of each) and uses original questions and point weights. <strong>UPDATE 06:41.</strong> The evidence in A3 and C5 has been clarified.</p>
 </div>
 <h3 id="mock-a-multiple-choice-20-points">A · Multiple choice (20 points)</h3>
 <p>Choose one answer per item. Each correct answer is worth 2 points.</p>
@@ -1315,7 +1315,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <div class="choices">A. Rule 2 allows it because Rule 2 is more specific. &nbsp; B. Rule 1 denies it. &nbsp; C. The firewall combines both rules and allows it. &nbsp; D. The default rule decides.</div>
 <p><strong>A2.</strong> A library volunteer should read only the title and shelf fields for books at one branch. Which design gives both restrictions?</p>
 <div class="choices">A. Grant read access to the full table. &nbsp; B. Grant update permission for the shelf field. &nbsp; C. Grant read access to a view that selects those fields and filters to that branch. &nbsp; D. Give the volunteer the grant option on the full table.</div>
-<p><strong>A3.</strong> A laptop still has the correct default gateway IP, but its cached hardware address for that IP unexpectedly changes. Which mechanism best fits?</p>
+<p><strong>A3.</strong> Network staff confirm that a false local reply caused a laptop to save the wrong hardware address for its default router's IP. Which mechanism fits?</p>
 <div class="choices">A. DNS cache poisoning. &nbsp; B. SYN flooding. &nbsp; C. TLS certificate expiry. &nbsp; D. ARP spoofing.</div>
 <p><strong>A4.</strong> An administrator needs an encrypted remote terminal that verifies the server's host key and authenticates the administrator's account. Which tool matches?</p>
 <div class="choices">A. SSH. &nbsp; B. DNSSEC. &nbsp; C. IPsec AH. &nbsp; D. A stateless packet filter.</div>
@@ -1569,8 +1569,8 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <p>d. Compute the target count and Imani's reimbursement. Show both subtractions.</p>
 <p>e. Name one control from the lecture that would stop this pair of queries and explain why. Give one trade-off of that control.</p>
 <h4 id="mock-c5-choose-protections-by-endpoint-10-points">C5 · Choose protections by endpoint (10 points)</h4>
-<p>A shared DNS resolver returns an incorrect address for <code>portal.example</code> from its cache. A browser opens HTTPS using that address. The server at that address presents a certificate trusted for <code>other.example</code> only. The browser performs ordinary certificate checks, and the user follows its refusal. Separately, two offices need to protect selected IP traffic as it crosses the internet between their gateways and hide the original host addresses on that path.</p>
-<p>a. What network problem fits the incorrect cached answer? What evidence points to the resolver?</p>
+<p>A shared DNS resolver caches a forged address for <code>portal.example</code> and later serves it to a browser. The browser refuses HTTPS after checking a trusted certificate that names only <code>other.example</code>. Two offices also need to protect selected IP traffic between their gateways and hide the original host addresses on the internet path.</p>
+<p>a. What attack occurred? What detail shows how it can affect later clients?</p>
 <p>b. Why does the browser refuse this server even though its certificate has a trusted issuer?</p>
 <p>c. Does this failed login path establish a protected connection to <code>portal.example</code> or restore the resolver's correct answer? State both outcomes.</p>
 <p>d. What control lets a validating resolver reject forged data for a correctly signed DNS zone? What property does that control check?</p>
@@ -1591,7 +1591,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <h4 id="mock-a-multiple-choice">A · Multiple choice</h4>
 <p><strong>A1. B.</strong> Evaluation stops at Rule 1, which matches and denies the packet.</p>
 <p><strong>A2. C.</strong> The view can select the allowed fields and filter the allowed rows. Grant access to the view.</p>
-<p><strong>A3. D.</strong> The changed value is the local IP-to-hardware-address mapping that ARP supplies.</p>
+<p><strong>A3. D.</strong> The false reply changed the stored local IP-to-hardware-address mapping that ARP supplies. (L15 pp. 6–7, 11.)</p>
 <p><strong>A4. A.</strong> SSH authenticates the remote host and the user, then protects the terminal traffic.</p>
 <p><strong>A5. C.</strong> Each side uses its temporary key material and the peer's public share to derive a shared secret. The certificate serves a different role in authenticating the server.</p>
 <p><strong>A6. B.</strong> The refund permission comes from Manager, so it is absent from this session's effective permissions.</p>
@@ -1718,7 +1718,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 </ul>
 <div class="source">Course source: L14 pp. 40–46 (tracker algebra pp. 40–43, controls pp. 45–46). C4 rewritten 03:25 by Claude covering for Codex (D-codex-29, D-codex-31).</div>
 <h4 id="mock-c5-control-scope">C5 · Control scope</h4>
-<p><strong>a.</strong> DNS cache poisoning fits (1). The wrong name-to-address mapping is stored at the shared resolver and returned to the client (1).</p>
+<p><strong>a.</strong> DNS cache poisoning (1). The shared resolver saved the forged answer, so later clients can receive it from the cache (1).</p>
 <p><strong>b.</strong> The browser expects <code>portal.example</code> (1), but the certificate identifies <code>other.example</code> only (1). Issuer trust and service-name matching are separate checks.</p>
 <p><strong>c.</strong> The mismatch stops the browser from establishing the authenticated HTTPS connection to the intended portal (1). The resolver's cached mapping is unaffected by that browser check (1).</p>
 <p><strong>d.</strong> <strong>DNSSEC validation</strong> (1) verifies the authenticity and integrity of signed DNS data against the chain of trust (1).</p>
