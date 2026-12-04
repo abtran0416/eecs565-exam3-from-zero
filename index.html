@@ -1005,12 +1005,11 @@ reply packet E is denied. Then one line each: stateless, stateful, ACK scanning,
 </div>
 <p><strong>Check yourself.</strong></p>
 <ol>
-<li>Same 3-rule table. Packet: <code>10.0.10.10:51000 -&gt; 203.0.113.9:443 TCP</code>. Allowed? By which rule?</li>
+<li><strong>UPDATE 11:32 · Arrival interface.</strong> Same 3-rule table. A packet arrives from the inside. <code>10.0.10.10:51000 -&gt; 203.0.113.9:443 TCP</code>. Which rule decides it?</li>
 </ol>
 <details>
-<p><summary>Answer</summary></p>
-<p>Rule 1: destination is 203.0.113.9, not 10.0.10.10, so no. Rule 2: source 10.0.10.10 <strong>is</strong> inside 10.0.10.0/24, destination
-port 443, TCP: <strong>yes. ALLOW by rule 2.</strong> (The web server may browse out too: it is one of the inside machines.)</p>
+<summary>Answer</summary>
+<p>Inside arrival means outbound. Rule 1 requires inbound traffic. Rule 2 matches outbound TCP from <code>10.0.10.0/24</code> to destination port 443. <strong>Rule 2 allows it.</strong> If the same fields arrive from the Internet, both allow rules miss and rule 3 denies it.</p>
 </details>
 <ol start="2">
 <li>A table says: rule 1 <code>allow * * * 80 TCP</code>; rule 2 <code>deny 198.51.100.0/24 * * * *</code>; rule 3 <code>deny all</code>. A packet from
@@ -3991,7 +3990,9 @@ Reply:  TCP  10.0.10.55:53000  ◄─────  198.51.100.34:443
 </tr>
 </tbody>
 </table>
-<p><strong>Stateful version</strong> (one state rule handles all replies; L17 p. 11):</p>
+<p><strong>Worked stateful check (L17 pp. 4, 7–11).</strong> All packets arrive on the Internet side. Rule 1 denies TCP to <code>10.0.10.55</code>. Rule 2 allows TCP replies that match saved connections. Rule 3 allows new TCP connections to the public web server at <code>10.0.30.9:443</code>. The default is deny.</p>
+<p>A saved reply to <code>10.0.10.55</code> hits <strong>deny rule 1</strong>. A saved reply to <code>10.0.10.56</code> misses rule 1 and hits <strong>allow rule 2</strong>. A new web connection misses both and hits <strong>allow rule 3</strong>. TCP to <code>10.0.10.56:53003</code> with no saved match reaches <strong>default deny</strong>. Move rule 2 above rule 1 and the same saved reply to <code>10.0.10.55</code> <strong>passes</strong>.</p>
+<p><strong>Stateful version</strong> (this table puts the state rule first; L17 p. 11):</p>
 <table>
 <thead>
 <tr>
@@ -4265,7 +4266,7 @@ application-level context</strong> (cannot handle dynamically negotiated ports i
 <tbody>
 <tr>
 <td>"is this packet permitted?"</td>
-<td>find the direction from the interface, walk the rules top-down, first match wins; for a stateful table check the saved flow first (§§6.2, 6.4)</td>
+<td><strong>UPDATE 11:32 · First complete match.</strong> Find the direction from the arrival interface. Walk the listed rules in order. Check saved state if the current rule requires it. Stop at the first complete match. Use the default if every listed rule misses (§§6.2, 6.4).</td>
 </tr>
 <tr>
 <td>Next sequence position</td>

@@ -1142,13 +1142,13 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <td><strong>Item controls</strong>: limited response, combined results, random sample (p. 46)</td>
 <td>Suppress small results or restrict access to single data items. Answer with a range or an approximate value instead of the exact number, or compute it from a random sample of rows.</td>
 <td>Answers become less exact.</td>
-<td>Ranges and approximations break the exact subtraction. Limited response alone is just suppression.</td>
+<td>Reporting counts alone withholds the totals. For a range or estimate, check which true differences still fit.</td>
 </tr>
 <tr>
 <td><strong>Disguise</strong>: random perturbation, rounding, swapping (p. 45)</td>
 <td>Release slightly changed data: add random noise, round, or swap values between records.</td>
 <td>Creates a new precision problem. It is applied only to the released data.</td>
-<td>The difference is off by the noise or rounding.</td>
+<td>Changes can cancel or leave the totals unchanged. Check the values the release still permits.</td>
 </tr>
 <tr>
 <td><strong>Partitioning</strong> (p. 46)</td>
@@ -1159,6 +1159,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 </tbody>
 </table>
 </div>
+<p><strong>UPDATE 11:30 · Check what rounding reveals.</strong> Nearest-$5 rounding publishes $205 and $115 for both true pairs. With $205 and $115 the difference is $90. With $206 and $115 it is $91. Both fit the release. If reimbursements are known to come in $5 increments, only $90 fits.</p>
 <p>The slide also names <strong>differential privacy</strong> under disguise. It gives a mathematical bound on how much one person's inclusion can change the probabilities of released results. Adding arbitrary noise alone gives no such guarantee.</p>
 <p class="blurt"><strong>BLURT.</strong> Explain why “each group has at least ten people” fails in the first diagram. Write down how to turn an exact average back into a sum. Write count(C) = count(C1) − count(C1 AND NOT C2) and NOT (b AND c) = (NOT b) OR (NOT c) from memory, then name the five controls with their trade-offs.</p>
 <ol>
@@ -1859,7 +1860,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <li><strong>Limit the response.</strong> Return counts and withhold reimbursement sums. The counts reveal the number of matching rows. Users lose even allowed groups' reimbursement totals.</li>
 <li><strong>Raise the minimum from two to three.</strong> This blocks T and earns credit for this pair. Legitimate two-row reports are blocked too. A different pair still leaks $90 ($320 for 6 rows minus $230 for 5 rows).</li>
 </ul>
-<p><strong>Check the actual numbers.</strong> Rounding each total to the nearest $5 still gives $205 and $115, so the difference is exactly $90. A disguise or approximation answer earns credit if it explains how its rule prevents exact recovery from these two reports.</p>
+<p><strong>UPDATE 11:30 · Rounding check.</strong> Nearest-$5 rounding leaves the given totals at $205 and $115. True totals of $206 and $115 produce the same release. Award credit if the answer shows why both $90 and $91 fit. If reimbursements are known to come in $5 increments, the release still gives $90 exactly.</p>
 <div class="source">Course source: L14 pp. 40–46 (tracker algebra pp. 40–43, controls pp. 45–46). C4 rewritten 03:25 by Claude covering for Codex (D-codex-29, D-codex-31).</div>
 <h4 id="mock-c5-control-scope">C5 · Control scope</h4>
 <p><strong>a.</strong> DNS cache poisoning (1). The shared resolver saved the forged answer, so later clients can receive it from the cache (1).</p>
