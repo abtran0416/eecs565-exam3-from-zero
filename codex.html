@@ -584,7 +584,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <p><strong>Exam traps.</strong> Holding read access does not confer the right to grant it. A view limits what it exposes. Existing access to the underlying table can still reveal the underlying data. A slide-worded true/false item such as “With CASCADE, grants made by the revokee are also revoked” is <strong>True</strong> (L14 p. 19). If a problem specifies another grant path, trace read access and grant authority through each surviving path.</p>
 </blockquote>
 <p class="source">Course source: L14 Database Security, pp. 10–28. <a href="https://www.postgresql.org/docs/current/sql-revoke.html">PostgreSQL REVOKE reference</a></p>
-<p><strong>UPDATE 06:46 practice.</strong> <a href="#column-grants">Trace a table-wide grant and a column grant</a> in the extra drill.</p>
+<p><strong>UPDATE 06:46 practice.</strong> <a href="#column-grants">Trace a table-wide grant and a column grant</a> in the extra drill. <a href="#rbac-static-dynamic">Check when RBAC assignments change.</a></p>
 <section id="rbac-session" aria-labelledby="rbac-session-title">
 <h3 id="rbac-session-title">UPDATE 06:20 · Find the permissions in one session</h3>
 <p><strong>Worked example.</strong> A checkout account has Submitter (submit requests) and Approver (approve requests). Only Approver inherits Viewer’s read permission. <strong>Dynamic separation of duties</strong> allows both assignments and blocks turning both roles on in one session.</p>
@@ -604,6 +604,16 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <p>(1) Approver inherits read access from Viewer. (2) <strong>No.</strong> <strong>Static separation of duties</strong> allows only one assignment.</p>
 </details>
 <p class="source">L14 Database Security, pp. 25–28. <a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=916402#page=8">NIST RBAC model, §§5.1–5.2</a>.</p>
+</section>
+<section id="rbac-static-dynamic" aria-labelledby="rbac-static-dynamic-title">
+<h3 id="rbac-static-dynamic-title">UPDATE 11:39 · When RBAC assignments change</h3>
+<p><strong>L14 p. 25 compares assignments with a session.</strong> User assignment (UA) records who may use each role. Permission assignment (PA) records what each role allows. The slide calls both static. The active roles can change from session to session.</p>
+<p><strong>L14 p. 28 compares administrative changes over time.</strong> User-role assignments are dynamic as people change jobs. Role permissions and inheritance links between roles tend to be stable.</p>
+<p><strong>Quick check.</strong> A checkout worker activates Submitter one morning and Approver the next. Later, a job transfer replaces both assignments with Viewer. Which record changes each time?</p>
+<details>
+<summary>Reveal the RBAC assignment answer</summary>
+<p>The mornings differ in session activation. The job transfer changes UA. PA and the inheritance links stay the same in both cases.</p>
+</details>
 </section>
 <section id="column-grants" aria-labelledby="column-grants-title">
 <h3 id="column-grants-title">UPDATE 06:46 · Limit an update to one column</h3>
@@ -1747,7 +1757,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <div>
 <h4 id="mock-b-true-or-false">B · True or false</h4>
 <p><strong>B1. False.</strong> An ACK flag is a field in a packet. Connection tracking compares the packet against stored flow state.</p>
-<p><strong>B2. True.</strong> User-to-role assignment and role-to-permission assignment are separate relations.</p>
+<p><strong>B2. True.</strong> The administrator can change who holds a role while the role keeps its permissions. <strong>UPDATE 11:39.</strong> L14 p. 25 calls both assignments static relative to session activation. Page 28 calls user–role assignment dynamic as jobs change.</p>
 <p><strong>B3. False.</strong> Released aggregates can leak information in combination even when each group passes the size threshold.</p>
 <p><strong>B4. True.</strong> A resolver can reuse a cached response for later clients until it expires or is removed. The cache entry alone leaves the attacker's on-path or off-path position unknown (L15 pp. 5, 20).</p>
 <p><strong>B5. True.</strong> AH supplies integrity and origin authentication. It leaves the payload unencrypted.</p>
