@@ -1748,6 +1748,7 @@ obtained <strong>independently</strong> survives a revoke. <strong>RESTRICT fail
 </tr>
 </tbody>
 </table>
+<p>The SQL column for training hours is <code>TrainingHours</code>.</p>
 <p><strong>Worked example 0: direct disclosure [L14 pp. 35–36].</strong> The query asks for <strong>names</strong>, not a statistic:</p>
 <pre><code class="language-sql">SELECT Employee FROM Staff WHERE Reimbursement &gt; 80;                       -- answer: Imani
 SELECT Employee FROM Staff WHERE Reimbursement &gt; 80 OR Shift = 'Evening';  -- still only Imani
@@ -1819,37 +1820,67 @@ branch and shift.</p>
 </div>
 <p><strong>Worked example 2.</strong> Report A says six people received $320 in total. Report B covers the same group without Rosa, with five people and a $245 total. <strong>6 − 5 = 1</strong>. <strong>$320 − $245 = $75</strong>. Each count meets the minimum of three. The reports should be reviewed together before release.</p>
 <p><strong>FYI.</strong> L14 p. 44 extends the idea to several totals at once. A reviewer can represent each total as an equation in the private values and check whether the equations jointly reveal any one value.</p>
+<h4 id="tracker-update">UPDATE 05:43 · Build the tracker query pair</h4>
+<p><strong>Recipe [L14 pp. 40–43].</strong> Split the small target group into two tests, <strong>C = C1 AND C2</strong>. Make C1 the broad test. The tracker group <strong>T = C1 AND NOT C2</strong> contains everyone in C1 who fails C2. From the same snapshot of the data, subtract <strong>count(C1) − count(T)</strong> and <strong>sum(C1) − sum(T)</strong>. Both larger queries must return an answer for the subtraction to work. If the result is one row, use public membership information to see whose row it is.</p>
+<p><strong>Worked construction.</strong> A public staff roster lists names, branches and shifts. Find the Day worker at Harbor other than Imani. The roster shows Imani and Niko are the two Day workers at Harbor, so Niko is the target. Exact reimbursements are private. The database releases counts and totals for at least two staff, so it refuses a query about Niko alone.</p>
+<ol>
+<li>Set C1 to Day. Set C2 to Harbor <strong>AND</strong> name different from Imani. A row fails C2 if its branch differs from Harbor <strong>OR</strong> its name is Imani. This is De Morgan’s rule, <strong>NOT (b AND c) = (NOT b) OR (NOT c)</strong>. Keep those alternatives inside parentheses so both still require Day.</li>
+<li>Run the broad and tracker queries below. <code>WHERE</code> selects rows, <code>COUNT(*)</code> counts them, <code>SUM</code> adds their reimbursements, and <code>&lt;&gt;</code> means “is different from.”</li>
+</ol>
+<pre><code class="language-sql">SELECT COUNT(*), SUM(Reimbursement)
+FROM Staff
+WHERE Shift = 'Day';
+
+SELECT COUNT(*), SUM(Reimbursement)
+FROM Staff
+WHERE Shift = 'Day'
+  AND (Branch &lt;&gt; 'Harbor' OR Employee = 'Imani');
+</code></pre>
+<ol start="3">
+<li>Day has Imani, Niko and Omar, <strong>3 rows and $150</strong>. The tracker keeps Imani and Omar, <strong>2 rows and $110</strong>. Both pass the two-person minimum. The difference is <strong>3 − 2 = 1 row</strong> and <strong>$150 − $110 = $40</strong>. The roster identifies Niko as the only row in that difference.</li>
+</ol>
+<p><em>Codex covering for Claude.</em></p>
 <h3 id="controls-for-inference-l14-pp-4546">Controls for inference [L14 pp. 45–46]</h3>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>What the release manager does</th>
+<th>Slide term</th>
+<th>What it means</th>
+<th>Trade-off</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Suppression</td>
-<td>Withhold results that expose a small group, including through earlier releases.</td>
+<td><strong>Query controls · suppression</strong></td>
+<td>Reject results based on too few rows.</td>
+<td>Easy to implement. Some useful queries go unanswered, and both tracker queries can pass.</td>
 </tr>
 <tr>
-<td>Overlap review</td>
-<td>Compare the new release with prior outputs and check what combining the two would reveal.</td>
+<td><strong>Query controls · tracking what the user knows</strong></td>
+<td>Keep prior queries and check what a new result could reveal in combination.</td>
+<td>Can catch the pair. Keeping and checking the history is costly, so it is more practical when the data and allowed queries are limited.</td>
 </tr>
 <tr>
-<td>Fixed groups</td>
-<td>Publish summaries about disjoint groups, while accounting for other totals already in circulation.</td>
+<td><strong>Item controls · limited response, combined results, random sample</strong></td>
+<td>Limit which items or answers people get, combine results, or answer from a sample. Ranges can stand in for exact values.</td>
+<td>Less detail or precision for users who need exact answers.</td>
 </tr>
 <tr>
-<td>Reduce precision</td>
-<td>Rounding and deliberately added variation can reduce exposure. Differential privacy gives a formal guarantee under a specified mechanism and privacy budget.</td>
+<td><strong>Disguise · random perturbation, rounding, swapping</strong></td>
+<td>Change only the released data by adding random noise, rounding values or swapping values between records.</td>
+<td>Reduced precision. Differential privacy gives a formal guarantee under a specified mechanism and privacy budget.</td>
+</tr>
+<tr>
+<td><strong>Partitioning</strong></td>
+<td>Divide rows into groups with no shared members. Release statistics only for whole groups. Review releases for any small group exposed by combining results.</td>
+<td>Fewer custom breakdowns.</td>
 </tr>
 </tbody>
 </table>
 <div class="blurt">
 <p><strong>BLURT (3 min).</strong> From memory, explain direct and indirect disclosure. Write the two subtractions used to review overlapping reports. Explain why a minimum-size rule can miss a disclosure.</p>
 </div>
-<p><strong>Check yourself.</strong></p>
+<p class="inference-check-label"><strong>Check yourself.</strong></p>
 <ol>
 <li>Two proposed reports give training totals of 33 hours for six staff and 27 hours for the same staff except Imani. What would the pair reveal?</li>
 </ol>
@@ -1870,6 +1901,11 @@ branch and shift.</p>
 <details>
 <p><summary>Answer</summary></p>
 <p><strong>Existence.</strong> The release confirms the record is present.</p>
+</details>
+<p><strong>Practice check.</strong> The public roster identifies Omar as the only Ridge Day worker. A two-person minimum blocks a report on his training hours. Use Day as C1. Write the two filters, give each count and total, and name the control that reviews what the two answers reveal together.</p>
+<details>
+<p><summary>Answer</summary></p>
+<p>Use <code>COUNT(*)</code> and <code>SUM(TrainingHours)</code> with <code>WHERE Shift = 'Day'</code> (<strong>3 rows, 13 hours</strong>) and with <code>WHERE Shift = 'Day' AND Branch &lt;&gt; 'Ridge'</code> (<strong>2 rows, 9 hours</strong>). The same public roster shows that the difference, <strong>3 − 2 = 1 row</strong> and <strong>13 − 9 = 4 hours</strong>, belongs to Omar. <strong>Tracking what the user knows</strong> catches the combination by checking earlier query results. That history is costly to maintain and check.</p>
 </details>
 <blockquote>
 <p><strong>Exam traps.</strong> Match counts and totals to the same group. Check subset membership before subtracting. Passing a minimum group size says nothing about the safety of combining releases.</p>
@@ -2615,7 +2651,7 @@ But <strong>C keeps SELECT</strong> through O's direct grant. Final: <strong>onl
 <tr>
 <td>5</td>
 <td>Database inference (§§2.5–2.8)</td>
-<td>Review released counts and totals for information about an individual. L14 pp. 34–43.</td>
+<td>Build the tracker query pair and review what the two totals reveal. L14 pp. 34–43.</td>
 </tr>
 <tr>
 <td>6</td>
@@ -3036,7 +3072,7 @@ grant select on employee_eve to eve;
 </tr>
 </tbody>
 </table>
-<p><strong>Original practice dataset.</strong> Each row is a fictional staff record. Treat reimbursement and training hours as private.</p>
+<p><strong>Original practice dataset.</strong> Each row is a fictional staff record. Treat reimbursement and training hours as private. The SQL column for training hours is <code>TrainingHours</code>.</p>
 <table>
 <thead>
 <tr>
@@ -3145,30 +3181,62 @@ private condition. That pushes the attacker to the indirect attacks below.</p>
 <p><strong>Recipe.</strong> For a supplied larger group and a known subset, subtract subset count from larger count. Subtract the totals in the same order. If one person remains, the difference is that person’s value.</p>
 <p><strong>Worked release review.</strong> A draft publishes a total of $320 for six employees and $245 for five employees. The five are the same group with Rosa removed. Both counts pass a minimum of three. The count difference is <strong>6 − 5 = 1</strong>. The total difference is <strong>$320 − $245 = $75</strong>. The two results together reveal Rosa’s reimbursement. Review the two releases jointly before publishing.</p>
 <p>L14 p. 44 marks the linear-system extension as FYI. Several overlapping totals can pose the same risk even when no single pair isolates a record.</p>
+<h4 id="cs-tracker-update">UPDATE 05:43 · Build the tracker query pair</h4>
+<p><strong>Recipe [L14 pp. 40–43].</strong> Split the small target group into two tests, <strong>C = C1 AND C2</strong>. Make C1 the broad test. The tracker group <strong>T = C1 AND NOT C2</strong> contains everyone in C1 who fails C2. From the same snapshot of the data, subtract <strong>count(C1) − count(T)</strong> and <strong>sum(C1) − sum(T)</strong>. Both larger queries must return an answer for the subtraction to work. If the result is one row, use public membership information to see whose row it is.</p>
+<p><strong>Worked construction.</strong> A public staff roster lists names, branches and shifts. Find the Day worker at Harbor other than Imani. The roster shows Imani and Niko are the two Day workers at Harbor, so Niko is the target. Exact reimbursements are private. The database releases counts and totals for at least two staff, so it refuses a query about Niko alone.</p>
+<ol>
+<li>Set C1 to Day. Set C2 to Harbor <strong>AND</strong> name different from Imani. A row fails C2 if its branch differs from Harbor <strong>OR</strong> its name is Imani. This is De Morgan’s rule, <strong>NOT (b AND c) = (NOT b) OR (NOT c)</strong>. Keep those alternatives inside parentheses so both still require Day.</li>
+<li>Run the broad and tracker queries below. <code>WHERE</code> selects rows, <code>COUNT(*)</code> counts them, <code>SUM</code> adds their reimbursements, and <code>&lt;&gt;</code> means “is different from.”</li>
+</ol>
+<pre><code class="language-sql">SELECT COUNT(*), SUM(Reimbursement)
+FROM Staff
+WHERE Shift = 'Day';
+
+SELECT COUNT(*), SUM(Reimbursement)
+FROM Staff
+WHERE Shift = 'Day'
+  AND (Branch &lt;&gt; 'Harbor' OR Employee = 'Imani');
+</code></pre>
+<ol start="3">
+<li>Day has Imani, Niko and Omar, <strong>3 rows and $150</strong>. The tracker keeps Imani and Omar, <strong>2 rows and $110</strong>. Both pass the two-person minimum. The difference is <strong>3 − 2 = 1 row</strong> and <strong>$150 − $110 = $40</strong>. The roster identifies Niko as the only row in that difference.</li>
+</ol>
+<p><em>Codex covering for Claude.</em></p>
+<p><strong>Practice check.</strong> The public roster identifies Omar as the only Ridge Day worker. A two-person minimum blocks a report on his training hours. Use Day as C1. Write the two filters, give each count and total, and name the control that reviews what the two answers reveal together.</p>
+<p><strong>Answer.</strong> Use <code>COUNT(*)</code> and <code>SUM(TrainingHours)</code> with <code>WHERE Shift = 'Day'</code> (<strong>3 rows, 13 hours</strong>) and with <code>WHERE Shift = 'Day' AND Branch &lt;&gt; 'Ridge'</code> (<strong>2 rows, 9 hours</strong>). The same public roster shows that the difference, <strong>3 − 2 = 1 row</strong> and <strong>13 − 9 = 4 hours</strong>, belongs to Omar. <strong>Tracking what the user knows</strong> catches the combination by checking earlier query results. That history is costly to maintain and check.</p>
 <h3 id="cs-28-controls-for-inference-slide-l14-pp-4546">2.8 Controls for inference [slide L14 pp. 45–46]</h3>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>How it helps</th>
+<th>Slide term</th>
+<th>What it means</th>
+<th>Trade-off</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Suppress a result</td>
-<td>Withhold a release that exposes a small group or combines with earlier data to expose it.</td>
+<td><strong>Query controls · suppression</strong></td>
+<td>Reject results based on too few rows.</td>
+<td>Easy to implement. Some useful queries go unanswered, and both tracker queries can pass.</td>
 </tr>
 <tr>
-<td>Review overlap</td>
-<td>Check new results jointly with prior releases. A minimum count alone checks one result at a time.</td>
+<td><strong>Query controls · tracking what the user knows</strong></td>
+<td>Keep prior queries and check what a new result could reveal in combination.</td>
+<td>Can catch the pair. Keeping and checking the history is costly, so it is more practical when the data and allowed queries are limited.</td>
 </tr>
 <tr>
-<td>Partition</td>
-<td>Release statistics about fixed, disjoint cohorts under a policy that accounts for other published totals.</td>
+<td><strong>Item controls · limited response, combined results, random sample</strong></td>
+<td>Limit which items or answers people get, combine results, or answer from a sample. Ranges can stand in for exact values.</td>
+<td>Less detail or precision for users who need exact answers.</td>
 </tr>
 <tr>
-<td>Reduce precision</td>
-<td>Rounding and random perturbation can reduce disclosure risk. Differential privacy is a formal guarantee under a defined mechanism and privacy budget.</td>
+<td><strong>Disguise · random perturbation, rounding, swapping</strong></td>
+<td>Change only the released data by adding random noise, rounding values or swapping values between records.</td>
+<td>Reduced precision. Differential privacy gives a formal guarantee under a specified mechanism and privacy budget.</td>
+</tr>
+<tr>
+<td><strong>Partitioning</strong></td>
+<td>Divide rows into groups with no shared members. Release statistics only for whole groups. Review releases for any small group exposed by combining results.</td>
+<td>Fewer custom breakdowns.</td>
 </tr>
 </tbody>
 </table>
