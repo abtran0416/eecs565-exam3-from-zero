@@ -240,6 +240,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 }
 @media (max-width: 33rem) {
   .wrap { width: calc(100% - 1.25rem); }
+  #rbac-session :is(th, td) { padding-inline: .25rem; overflow-wrap: anywhere; }
   .bar-inner { gap: .2rem; min-height: 3rem; }
   .bar nav { gap: 0; }
   .bar a { padding-inline: .33rem; font-size: .79rem; }
@@ -581,6 +582,26 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <p><strong>Exam traps.</strong> Holding read access does not confer the right to grant it. A view limits what it exposes. Existing access to the underlying table can still reveal the underlying data. A slide-worded true/false item such as “With CASCADE, grants made by the revokee are also revoked” is <strong>True</strong> (L14 p. 19). If a problem specifies another grant path, trace read access and grant authority through each surviving path.</p>
 </blockquote>
 <p class="source">Course source: L14 Database Security, pp. 10–28. <a href="https://www.postgresql.org/docs/current/sql-revoke.html">PostgreSQL REVOKE reference</a></p>
+<section id="rbac-session" aria-labelledby="rbac-session-title">
+<h3 id="rbac-session-title">UPDATE 06:20 · Find the permissions in one session</h3>
+<p><strong>Worked example.</strong> A checkout account has Submitter (submit requests) and Approver (approve requests). Only Approver inherits Viewer’s read permission. <strong>Dynamic separation of duties</strong> allows both assignments and blocks turning both roles on in one session.</p>
+<div class="table-wrap" role="region" aria-label="Role activation and resulting permissions" tabindex="0">
+<table>
+<thead><tr><th scope="col">Roles to turn on</th><th scope="col">Session decision</th><th scope="col">Permissions from these roles</th></tr></thead>
+<tbody>
+<tr><th scope="row">Submitter</th><td>Allowed</td><td>Submit requests</td></tr>
+<tr><th scope="row">Approver</th><td>Allowed</td><td>Approve and read requests</td></tr>
+<tr><th scope="row">Both</th><td>Reject the combination</td><td>The proposed set is invalid</td></tr>
+</tbody>
+</table>
+</div>
+<p>Check assignments, then active roles, then collect direct and inherited permissions. <strong>Quick checks.</strong> (1) Why can an active Approver read requests? (2) Under L14’s mutually exclusive assignment rule, may the account hold both roles?</p>
+<details>
+<summary>Reveal both role answers</summary>
+<p>(1) Approver inherits read access from Viewer. (2) <strong>No.</strong> <strong>Static separation of duties</strong> allows only one assignment.</p>
+</details>
+<p class="source">L14 Database Security, pp. 25–28. <a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=916402#page=8">NIST RBAC model, §§5.1–5.2</a>.</p>
+</section>
 </section>
 <section class="study-block" id="attacks" aria-labelledby="attacks-title">
 <h2 id="attacks-title"><span class="block-time">05:50–06:20 Central</span>Network attacks and the TCP handshake</h2>
