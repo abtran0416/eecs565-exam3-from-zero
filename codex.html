@@ -814,6 +814,8 @@ GRANT UPDATE (on_hand) ON stock TO inventory_app;
 <li><strong>Finished.</strong> Confirm the handshake messages and keys. The <strong>record layer</strong> uses derived keys to protect web data.</li>
 </ol>
 
+<p><strong>UPDATE 06:56 practice.</strong> <a href="#tls-failure">Find the first failed TLS check</a> in the extra drill.</p>
+
 <figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 86" role="img" aria-labelledby="tls-checks-title">
     <title id="tls-checks-title">Certificate checks trust and hostname, CertificateVerify checks proof of the private key, and Finished checks the handshake and keys.</title>
     <rect x="10" y="11" width="195" height="53" rx="7"/><text x="107" y="34">Certificate</text><text class="small" x="107" y="53">Trust and hostname</text>
@@ -857,6 +859,34 @@ GRANT UPDATE (on_hand) ON stock TO inventory_app;
 <p><strong>Exam traps.</strong> A TLS certificate authenticates the server during a verified handshake. A user login is separate. A VPN protects selected traffic. WPA2/WPA3 protects the Wi-Fi hop. DNSSEC validates signed DNS data. QUIC combines a transport protocol with cryptographic protection.</p>
 </blockquote>
 <p class="source">Course source: L16 Network Controls, pp. 2–21. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4">TLS 1.3 authentication</a> · <a href="https://www.rfc-editor.org/rfc/rfc4302.html#section-3.3.3">RFC 4302, AH coverage</a> · <a href="https://www.rfc-editor.org/rfc/rfc4303.html#section-2">RFC 4303, ESP coverage</a></p>
+<section id="tls-failure" aria-labelledby="tls-failure-title">
+<h3 id="tls-failure-title">UPDATE 06:56 · Find the failed TLS check</h3>
+<p><strong>Worked example.</strong> The browser requests <code>library.example</code> in a full, certificate-based TLS 1.3 handshake. A diagnostic log from the browser shows a trusted, current certificate that lists only <code>archive.example</code>. The certificate name check fails and the browser stops. The name to check comes from the URL. A <strong>certificate chain</strong> links the website certificate through issuer signatures to a trust anchor the browser already accepts.</p>
+<figure class="dg">
+<div class="diagram-scroll" role="region" aria-label="TLS checks diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 660 66" role="img" aria-labelledby="tls-failure-diagram">
+<title id="tls-failure-diagram">Check the certificate for trust and name, CertificateVerify for the signing key, then Finished for the shared keys and handshake messages. A failure at any check stops the connection.</title>
+<path d="M190 32H229m-7-5 7 5-7 5m208-5h39m-7-5 7 5-7 5"/>
+<rect class="warn" x="8" y="7" width="179" height="50" rx="7"/><text x="97" y="28">1 · Certificate</text><text class="small" x="97" y="45">Trusted chain and name</text>
+<rect x="233" y="7" width="194" height="50" rx="7"/><text x="330" y="28">2 · CertificateVerify</text><text class="small" x="330" y="45">Signature on this exchange</text>
+<rect x="473" y="7" width="179" height="50" rx="7"/><text x="562" y="28">3 · Finished</text><text class="small" x="562" y="45">Handshake and keys</text>
+</svg></div>
+<figcaption>Circle the first failed check. The highlighted box shows where the worked example stops.</figcaption>
+</figure>
+<p>The <strong>transcript</strong> is the record of handshake messages exchanged so far. In CertificateVerify, the browser checks a signature on that exchange with the public key from the server certificate. In Finished, it checks a tag calculated from the transcript and a derived secret. TLS 1.3 encrypts these server messages, so use the browser's diagnostic log to tell which check failed.</p>
+<ol>
+<li>The chain and <code>library.example</code> match. The browser cannot verify the signature on this exchange with the certified public key. Which check fails?</li>
+<li>The chain, name and signature pass. The received Finished tag differs from the one the browser calculates. Which check fails, and can the browser send the web request over this connection?</li>
+</ol>
+<details>
+<summary>Reveal both TLS answers</summary>
+<ol>
+<li><strong>CertificateVerify.</strong> The browser stops because the server signature failed to prove possession of the matching private key for this handshake.</li>
+<li><strong>Finished.</strong> The handshake or derived-key confirmation fails. The browser closes the connection before sending the web request.</li>
+</ol>
+</details>
+<p class="source">Course source: L16 Network Controls, pp. 7–10. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4">RFC 8446 §4.4</a> · <a href="https://www.rfc-editor.org/rfc/rfc9525.html#section-6">RFC 9525 §6</a>.</p>
+</section>
+
 <section id="ipsec-fields" aria-labelledby="ipsec-fields-title">
 <h3 id="ipsec-fields-title">UPDATE 05:58 · Read all four IPsec layouts (L16 pp. 16-19)</h3>
 <p><strong>Worked example.</strong> Two weather stations exchange readings. The stations apply transport mode. Their gateways apply tunnel mode. Read the IPv4 packet between peers. ESP uses encryption and integrity. The payload carries the readings. The ESP trailer holds padding and related fields.</p>
