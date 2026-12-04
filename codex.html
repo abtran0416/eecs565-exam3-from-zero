@@ -179,6 +179,8 @@ progress { width: min(11rem, 42vw); height: .65rem; accent-color: var(--accent);
 .dg { margin: 1rem 0; padding: .65rem .8rem; border: 1px solid #afc7cd; border-radius: .65rem; background: #f6fafb; }
 .diagram-scroll, .table-wrap { overflow-x: auto; }
 .dg svg { display: block; width: 100%; min-width: 31rem; height: auto; }
+.arp-records svg { min-width: 0; max-width: 27rem; margin-inline: auto; }
+figure.arp-records text { font-size: 17px; }
 .dg rect { fill: #e9f3f4; stroke: #557784; stroke-width: 1.2; }
 .dg .safe { fill: #e3f1e8; stroke: #377353; }
 .dg .warn { fill: #fff0e2; stroke: #9a552e; }
@@ -621,7 +623,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 </thead>
 <tbody>
 <tr>
-<td>The local gateway IP now maps to the wrong MAC address.</td>
+<td>The laptop accepts a false ARP reply and saves the wrong MAC address for its gateway.</td>
 <td><strong>Address Resolution Protocol (ARP) spoofing</strong> corrupts the local IP-to-MAC mapping. Managed switches can validate ARP mappings.</td>
 </tr>
 <tr>
@@ -656,6 +658,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
   </svg></div>
   <figcaption>Identify the information that changed before naming the mechanism.</figcaption>
 </figure>
+<p>Try the <a href="#arp-evidence">06:36 ARP evidence drill</a>.</p>
 <p><strong>TCP arithmetic.</strong> A handshake is a setup exchange. A <strong>sequence number</strong> marks a position in one direction's data stream. An acknowledgment number is the next sequence number the receiver expects in that direction. SYN starts a connection, ACK marks an acknowledgment, FIN closes one sending direction, and RST resets the connection. In an in-order trace, add the received payload bytes and add one for each SYN or FIN. An empty ACK by itself uses no sequence number space.</p>
 <figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 104" role="img" aria-labelledby="tcp-title"><title id="tcp-title">Client sends SYN sequence 700. Server sends SYN ACK sequence 1200 acknowledgment 701. Client sends ACK sequence 701 acknowledgment 1201.</title>
 <text x="82" y="17">Client</text><text x="618" y="17">Server</text><path d="M82 23V101M618 23V101"/>
@@ -719,6 +722,27 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <ol><li>1006. Byte 1006 is still missing, even though 1008–1011 are already stored.</li><li>1012. The duplicate adds no new bytes, so the next expected position stays 1012.</li></ol>
 </details>
 <p class="source">Course source: L15 Network Attacks, p. 12. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4">RFC 9293 §3.4</a> · <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.10.7.4">§3.10.7.4</a></p>
+</section>
+<section id="arp-evidence" aria-labelledby="arp-evidence-title">
+<h3 id="arp-evidence-title">UPDATE 06:36 · Decide what an ARP clue proves</h3>
+<p>Address Resolution Protocol (ARP) finds the local MAC address that goes with an IPv4 address. A frame carries a packet across one local link. Compare the saved entry with the <strong>current approved mapping</strong> before you diagnose a problem.</p>
+<p><strong>Worked example.</strong> The current, approved record for router IP 192.0.2.1 ends in :14. The laptop&#x27;s log shows it accepted an ARP reply and saved :72 for that IP. The network operator confirms :72 belongs to an unapproved device on the same link. This is ARP cache poisoning. The false entry can misdirect frames meant for the router. The log establishes which address was saved. A traffic capture can show where frames actually went.</p>
+<figure class="dg arp-records">
+<svg viewBox="0 0 360 72" role="img" aria-labelledby="arp-records-title">
+<title id="arp-records-title">For router IP 192.0.2.1, the approved address ends in 14 and the laptop's saved address ends in 72.</title>
+<rect class="safe" x="2" y="3" width="173" height="65" rx="6"/>
+<rect class="warn" x="185" y="3" width="173" height="65" rx="6"/>
+<text x="89" y="29">Approved record</text><text x="89" y="52">02:00:00:00:00:14</text>
+<text x="271" y="29">Laptop cache</text><text x="271" y="52">02:00:00:00:00:72</text>
+</svg>
+<figcaption>Compare both entries for the same router IP.</figcaption>
+</figure>
+<ol><li>An approved backup router takes over. The operator confirms the backup now owns the router IP, and the laptop saves the backup&#x27;s MAC. Is the change evidence of poisoning?</li><li>A traffic capture at the switch shows a laptop frame meant for the router going out the socket connected to the unapproved device. What does this establish? What would show the device forwarded the packet to the router?</li></ol>
+<details>
+<summary>Reveal both ARP answers</summary>
+<ol><li>The new entry is valid because it matches the approved backup now using that IP.</li><li>The frame was diverted to that switch socket. To establish relaying, look for the same IP packet leaving the unapproved device toward the router.</li></ol>
+</details>
+<p class="source">Course source: L15 Network Attacks, pp. 6–7 and 11. <a href="https://www.rfc-editor.org/rfc/rfc826.html">RFC 826, Address Resolution Protocol</a></p>
 </section>
 </section>
 <section class="study-block" id="controls" aria-labelledby="controls-title">
