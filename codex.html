@@ -192,6 +192,7 @@ table { border-collapse: collapse; width: 100%; font-size: .94rem; }
 thead { background: var(--soft); }
 tbody tr:nth-child(even) { background: #f8fafb; }
 td, th { padding: .46rem .58rem; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.nat-map td, .nat-map th { padding-inline: .3rem; }
 .source { margin-top: 1rem; overflow-wrap: anywhere; }
 code, pre { font-family: var(--mono); font-size: .91em; }
 code { background: #eef3f5; padding: .07em .18em; border-radius: .2em; }
@@ -442,6 +443,37 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <p><strong>Exam traps.</strong> A packet's ACK flag, which marks an acknowledgment, is only a bit in the packet. It cannot replace a record of a permitted connection. A basic packet filter checks TCP ports like 80 (usual for HTTP) or 443 (usual for HTTPS). A port match tells you what number is in the header. Identifying the application takes additional evidence (L17 pp. 5, 15).</p>
 </blockquote>
 <div class="source">Course source: L17 Firewalls, pp. 2–21, especially pp. 5–15.</div>
+<h3 id="nat-reply">UPDATE 06:08 · Trace a NAT reply and check the firewall</h3>
+<p>Two TCP clients contact <code>198.51.100.34:443</code>. NAT saves a <strong>mapping</strong> between each inside and public endpoint.</p>
+<div class="table-wrap nat-map" role="region" aria-label="NAT endpoint mappings" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Inside endpoint</th>
+<th>Public endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10.42.6.25:51420</td>
+<td>203.0.113.9:62041</td>
+</tr>
+<tr>
+<td>10.42.6.26:51420</td>
+<td>203.0.113.9:62042</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Worked example.</strong> NAT rewrites the first client's outbound <strong>source</strong> to <code>203.0.113.9:62041</code>. The server replies there. NAT looks up that public endpoint and rewrites the reply's <strong>destination</strong> to <code>10.42.6.25:51420</code>.</p>
+<ol>
+<li>What happens to replies to public ports 62042 and 62043 if the firewall permits replies?</li>
+<li>A <strong>port forward</strong> maps public TCP port 8443 to a fixed inside endpoint. Does it pass traffic if the firewall denies new connections?</li>
+</ol>
+<details>
+<summary>Reveal NAT answers</summary>
+<p><strong>1.</strong> Port 62042 maps to <code>10.42.6.26:51420</code>. The NAT in L17's example drops 62043 because it has no mapping. <strong>2.</strong> No. The firewall still denies the new connection. See L17 pp. 16–17. <a href="https://www.rfc-editor.org/rfc/rfc3022.html#section-2.2">RFC 3022 §2.2</a> · <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf#page=25">NIST SP 800-41 §3.2</a></p>
+</details>
 </section>
 <section class="study-block" id="permissions" aria-labelledby="permissions-title">
 <h2 id="permissions-title"><span class="block-time">05:25–05:50 Central</span>Database privileges, views, and roles</h2>
