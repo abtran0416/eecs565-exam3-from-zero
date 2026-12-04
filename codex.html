@@ -668,6 +668,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <p><strong>Worked example.</strong> After the handshake above, the client sends 24 bytes starting at sequence 701. Those bytes occupy positions 701 through 724, inclusive. Assuming all bytes arrive in order, the server sends ACK <strong>725</strong>. The server's own sending sequence is still <strong>1201</strong> if it has sent no payload.</p>
 <p><strong>Availability cases.</strong> <strong>Denial of service (DoS)</strong> exhausts a resource such as network capacity, connection slots, or processing time. <strong>Distributed DoS (DDoS)</strong> uses many sources, often a <strong>botnet</strong> of compromised devices. A <strong>SYN flood</strong> fills pending TCP slots. SYN cookies can validate completed handshakes without storing ordinary pending state per request. <strong>Reflection</strong> sends others' replies to a victim. <strong>Amplification</strong> increases traffic size. Its factor is total response bytes ÷ total request bytes. L15 p. 28 gives a 60-byte DNS request and possible reply sizes of 512 bytes (IPv4) or 4,000 bytes (IPv6). The byte ratios are 512 ÷ 60 ≈ 8.5× and 4,000 ÷ 60 ≈ 66.7×. <strong>UPDATE 05:33 · Count reply messages.</strong> With one reply message per request, the response-count factor is 1×. One reply message can travel in more than one IP packet. Historical Smurf combines both with ICMP echo traffic. Historical Ping of Death involves oversized reassembly. IPv4 total length is at most 65,535 bytes including the header. <strong>TCP session hijacking</strong> targets an existing connection. TCP impersonation during setup targets a new connection.</p>
 
+<p>Try the <a href="#tcp-ack-gap">06:26 drill on gaps in a TCP trace</a>.</p>
 <form class="exercise" id="ack-trace" data-js hidden>
   <h3>Compute the next ACK</h3>
   <p>Look at one in-order segment after the handshake. Compute the next byte position and check it here.</p>
@@ -699,6 +700,26 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <p><strong>Exam trap.</strong> DNS time to live (TTL) sets how long an answer may be cached. A cached false answer can outlast the packet that delivered it.</p>
 </blockquote>
 <p class="source">Course source: L15 Network Attacks, pp. 2–33. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4">TCP sequence number rules</a> · <a href="https://www.rfc-editor.org/rfc/rfc791#section-3.1">IPv4 total length field</a> · <a href="https://www.rfc-editor.org/rfc/rfc5452.html#section-9">DNS resolver countermeasures (RFC 5452 §9)</a> · <a href="https://www.rfc-editor.org/rfc/rfc8200.html#section-4.5">IPv6 fragmentation (RFC 8200 §4.5)</a></p>
+<section id="tcp-ack-gap" aria-labelledby="tcp-ack-gap-title">
+<h3 id="tcp-ack-gap-title">UPDATE 06:26 · Find the first missing TCP byte</h3>
+<p>A <strong>cumulative ACK</strong> confirms all positions before its number. Start at the next expected byte and move forward through consecutive bytes the receiver has. Stop at the first gap. <strong>Worked example.</strong> The receiver expects byte 1000 and keeps later bytes that arrive early. Each row gives the ACK number if the receiver sends an ACK at that point.</p>
+<div class="table-wrap" role="region" aria-label="TCP byte arrivals and ACK numbers" tabindex="0">
+<table>
+<thead><tr><th scope="col">Step</th><th scope="col">Bytes received</th><th scope="col">ACK</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>1000–1003</td><td><strong>1004</strong></td><td>1004 is next.</td></tr>
+<tr><th scope="row">2</th><td>1008–1011</td><td><strong>1004</strong></td><td>1004–1007 are missing.</td></tr>
+<tr><th scope="row">3</th><td>1004–1007</td><td><strong>1012</strong></td><td>The stored 1008–1011 now follow with no gap.</td></tr>
+</tbody>
+</table>
+</div>
+<ol><li>After step 2, suppose only bytes 1004–1005 arrive. What ACK number follows?</li><li>After step 3, the receiver sees a second copy of bytes 1004–1007. What number does a new ACK carry?</li></ol>
+<details>
+<summary>Reveal both TCP ACK answers</summary>
+<ol><li>1006. Byte 1006 is still missing, even though 1008–1011 are already stored.</li><li>1012. The duplicate adds no new bytes, so the next expected position stays 1012.</li></ol>
+</details>
+<p class="source">Course source: L15 Network Attacks, p. 12. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4">RFC 9293 §3.4</a> · <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.10.7.4">§3.10.7.4</a></p>
+</section>
 </section>
 <section class="study-block" id="controls" aria-labelledby="controls-title">
 <h2 id="controls-title"><span class="block-time">06:20–06:45 Central</span>TLS, SSH, and IPsec</h2>
