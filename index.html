@@ -88,6 +88,7 @@ svg text{font-family:var(--f-body)}
 .lab{background:var(--card);border:2px solid var(--accent);border-radius:10px;padding:.8rem 1rem;margin:1.6rem 0}
 .lab h3{margin-top:.2rem}.lab .tag{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:800}
 .lab select,.lab input[type=text],.lab input[type=number]{font:inherit;font-size:.95rem;padding:.15rem .35rem;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink)}
+#fw-lab .grid2 label,#fw-p{max-inline-size:100%}
 .lab input[type=number]{width:7.5em}.lab input.ip{width:9.5em}.lab input.pt{width:5.5em}
 .lab table td.y{background:var(--ok-soft)}.lab table td.n{background:var(--bad-soft);font-weight:700}
 .lab table tr.hit td{outline:2px solid var(--accent)}.lab table tr.skip td{opacity:.4}
@@ -4295,37 +4296,39 @@ const R={
  stateful:[['F1','*','allow','*','*','*','*','TCP','','est'],['F2','in','allow','*','*','10.0.10.10','443','TCP','',''],['F3','out','allow','10.0.10.0/24','*','*','443','TCP','',''],['F4','*','deny','*','*','*','*','*','','']]
 };
 const PK={
- A:['203.0.113.25','40000','10.0.10.10','22','TCP','SYN','A. Outside host tries SSH (port 22) on the web server'],
- B:['198.51.100.7','51000','10.0.10.10','443','TCP','SYN','B. New visit to the web server'],
- C:['10.0.10.55','51515','93.184.216.34','443','TCP','SYN','C. Inside PC opens a website (this creates the saved flow)'],
- D:['10.0.10.55','5353','8.8.8.8','53','UDP','','D. Inside PC sends a DNS lookup (UDP 53)'],
- E:['93.184.216.34','443','10.0.10.55','51515','TCP','ACK','E. Valid reply to C'],
- E2:['93.184.216.34','443','10.0.10.55','51516','TCP','ACK','E′. Near-miss reply: one port off, no saved flow']
+ A:['203.0.113.25','40000','10.0.10.10','22','TCP','SYN','A. Outside host tries SSH (port 22) on the web server','in'],
+ B:['198.51.100.7','51000','10.0.10.10','443','TCP','SYN','B. New visit to the web server','in'],
+ C:['10.0.10.55','51515','93.184.216.34','443','TCP','SYN','C. Inside PC opens a website (this creates the saved flow)','out'],
+ D:['10.0.10.55','5353','8.8.8.8','53','UDP','','D. Inside PC sends a DNS lookup (UDP 53)','out'],
+ E:['93.184.216.34','443','10.0.10.55','51515','TCP','ACK','E. Valid reply to C','in'],
+ E2:['93.184.216.34','443','10.0.10.55','51516','TCP','ACK','E′. Near-miss reply: one port off, no saved flow','in']
 };
 const FLOW=['10.0.10.55','51515','93.184.216.34','443','TCP'];
 const ip2n=s=>s.split('.').reduce((a,b)=>a*256+(+b),0);
 function ipMatch(rule,ip){if(rule==='*')return true;if(!/^\d+\.\d+\.\d+\.\d+(\/\d+)?$/.test(ip))return false;const [net,len]=rule.split('/');const L=len===undefined?32:+len;const sz=2**(32-L);return Math.floor(ip2n(ip)/sz)===Math.floor(ip2n(net)/sz)}
-const inside=ip=>ipMatch('10.0.10.0/24',ip);
 function buildFw(){
   const el=$('#fw-lab'); if(!el) return;
   el.innerHTML=`<div class="tag">Try it · lab 1</div><h3>Packet walker: watch first-match happen</h3>
-  <p>Pick a table and a packet (or type your own). The walker checks every column of every rule from the top and stops at the first full match, exactly like the recipe above. Direction comes from where the packet starts: outside addresses arrive <b>inbound</b>.</p>
+  <p>Pick a table and a packet (or type your own). The walker checks every column of every rule from the top and stops at the first full match, exactly like the recipe above. Set the arrival interface separately from the source address. Packets arriving on the Internet interface are <b>inbound</b>. Packets arriving on the inside interface are <b>outbound</b>.</p>
   <div class="grid2"><label>Table <select id="fw-t"><option value="base">3-rule table (1–3)</option><option value="stateless">Stateless (S1–S5)</option><option value="stateful">Stateful (F1–F4)</option></select></label>
-  <label>Packet <select id="fw-p">${Object.entries(PK).map(([k,p])=>`<option value="${k}">${p[6]}</option>`).join('')}<option value="X">Custom: edit the fields below</option></select></label></div>
+  <label>Packet <select id="fw-p">${Object.entries(PK).map(([k,p])=>`<option value="${k}">${p[6]}</option>`).join('')}<option value="X">Custom: edit the fields below</option></select></label>
+  <label>Arrival interface <select id="fw-dir"><option value="in">Internet (inbound)</option><option value="out">Inside (outbound)</option></select></label></div>
   <div class="grid2"><label>Src IP <input id="fw-si" class="ip" type="text"></label><label>Src port <input id="fw-sp" class="pt" type="text"></label><label>Dst IP <input id="fw-di" class="ip" type="text"></label><label>Dst port <input id="fw-dp" class="pt" type="text"></label>
   <label>Proto <select id="fw-pr"><option>TCP</option><option>UDP</option><option>ICMP</option></select></label><label>Flags <select id="fw-fl"><option value="SYN">SYN (new connection)</option><option value="ACK">ACK (later packet / reply)</option><option value="">none</option></select></label></div>
   <p style="font-size:.9rem">Saved flow in the stateful table: <code>10.0.10.55:51515 → 93.184.216.34:443 TCP</code> (created when packet C was allowed). "est" = the packet is a later packet of that flow in either direction; it is firewall memory, not a header flag.</p>
   <div id="fw-out"></div>`;
-  const load=k=>{const p=PK[k];if(!p)return;['si','sp','di','dp'].forEach((f,i)=>$('#fw-'+f).value=p[i]);$('#fw-pr').value=p[4];$('#fw-fl').value=p[5];runFw()};
+  const load=k=>{const p=PK[k];if(!p)return;['si','sp','di','dp'].forEach((f,i)=>$('#fw-'+f).value=p[i]);$('#fw-pr').value=p[4];$('#fw-fl').value=p[5];$('#fw-dir').value=p[7];runFw()};
   $('#fw-p').addEventListener('change',e=>load(e.target.value));
   $('#fw-t').addEventListener('change',runFw);
-  ['si','sp','di','dp','pr','fl'].forEach(f=>$('#fw-'+f).addEventListener('input',()=>{$('#fw-p').value='X';runFw()}));
+  ['si','sp','di','dp','pr','fl','dir'].forEach(f=>$('#fw-'+f).addEventListener('input',()=>{$('#fw-p').value='X';runFw()}));
   load('A');
 }
 function runFw(){
   const t=$('#fw-t').value,si=$('#fw-si').value.trim(),sp=$('#fw-sp').value.trim(),di=$('#fw-di').value.trim(),dp=$('#fw-dp').value.trim(),pr=$('#fw-pr').value,fl=$('#fw-fl').value;
-  const dir=inside(si)?'out':'in', ported=pr!=='ICMP';
-  const est=fl!=='SYN'&&pr==='TCP'&&((si===FLOW[0]&&sp===FLOW[1]&&di===FLOW[2]&&dp===FLOW[3])||(si===FLOW[2]&&sp===FLOW[3]&&di===FLOW[0]&&dp===FLOW[1]));
+  const dir=$('#fw-dir').value, ported=pr!=='ICMP';
+  const forward=dir==='out'&&si===FLOW[0]&&sp===FLOW[1]&&di===FLOW[2]&&dp===FLOW[3];
+  const reply=dir==='in'&&si===FLOW[2]&&sp===FLOW[3]&&di===FLOW[0]&&dp===FLOW[1];
+  const est=fl!=='SYN'&&pr==='TCP'&&(forward||reply);
   const cols=['Dir','Src IP','Src port','Dst IP','Dst port','Proto','Flag/state'];
   let hit=-1,rows=[];
   R[t].forEach((r,ri)=>{
@@ -4338,7 +4341,7 @@ function runFw(){
     if(all&&hit<0) hit=ri;
   });
   const r=R[t][hit];
-  const why=t==='stateful'&&r&&r[9]==='est'?' It fits the saved flow.':(t==='stateful'&&r&&r[2]==='allow'?' The firewall now saves this flow.':'');
+  const why=t==='stateful'&&r&&r[9]==='est'?' It fits the saved flow.':(t==='stateful'&&r&&r[2]==='allow'?' New allowed connections can create state in a real firewall.':'');
   $('#fw-out').innerHTML=`<p>Packet: <code>${esc(si)}${ported?':'+esc(sp):''} → ${esc(di)}${ported?':'+esc(dp):''} ${pr}${fl?' '+fl:''}</code> · direction <b>${dir}bound</b>${t==='stateful'?` · fits saved flow: <b>${est?'yes':'no'}</b>`:''}</p>
   <table><tr><th>Rule</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>Result</th></tr>${rows.join('')}</table>
   <div class="verdict ${r[2]}">${r[2].toUpperCase()} by rule ${r[0]}.${why}</div>`;
