@@ -697,7 +697,7 @@ GRANT UPDATE (on_hand) ON stock TO inventory_app;
 <p><strong>Worked example.</strong> After the handshake above, the client sends 24 bytes starting at sequence 701. Those bytes occupy positions 701 through 724, inclusive. Assuming all bytes arrive in order, the server sends ACK <strong>725</strong>. The server's own sending sequence is still <strong>1201</strong> if it has sent no payload.</p>
 <p><strong>Availability cases.</strong> <strong>Denial of service (DoS)</strong> exhausts a resource such as network capacity, connection slots, or processing time. <strong>Distributed DoS (DDoS)</strong> uses many sources, often a <strong>botnet</strong> of compromised devices. A <strong>SYN flood</strong> fills pending TCP slots. SYN cookies can validate completed handshakes without storing ordinary pending state per request. <strong>Reflection</strong> sends others' replies to a victim. <strong>Amplification</strong> increases traffic size. Its factor is total response bytes ÷ total request bytes. L15 p. 28 gives a 60-byte DNS request and possible reply sizes of 512 bytes (IPv4) or 4,000 bytes (IPv6). The byte ratios are 512 ÷ 60 ≈ 8.5× and 4,000 ÷ 60 ≈ 66.7×. <strong>UPDATE 05:33 · Count reply messages.</strong> With one reply message per request, the response-count factor is 1×. One reply message can travel in more than one IP packet. Historical Smurf combines both with ICMP echo traffic. Historical Ping of Death involves oversized reassembly. IPv4 total length is at most 65,535 bytes including the header. <strong>TCP session hijacking</strong> targets an existing connection. TCP impersonation during setup targets a new connection.</p>
 
-<p>Try the <a href="#tcp-ack-gap">06:26 drill on gaps in a TCP trace</a>.</p>
+<p>Try the <a href="#tcp-ack-gap">06:26 drill on gaps in a TCP trace</a> and the <a href="#tcp-forgery">08:05 forged-segment drill</a>.</p>
 <form class="exercise" id="ack-trace" data-js hidden>
   <h3>Compute the next ACK</h3>
   <p>Look at one in-order segment after the handshake. Compute the next byte position and check it here.</p>
@@ -769,6 +769,71 @@ GRANT UPDATE (on_hand) ON stock TO inventory_app;
 <ol><li>The new entry is valid because it matches the approved backup now using that IP.</li><li>The frame was diverted to that switch socket. To establish relaying, look for the same IP packet leaving the unapproved device toward the router.</li></ol>
 </details>
 <p class="source">Course source: L15 Network Attacks, pp. 6–7 and 11. <a href="https://www.rfc-editor.org/rfc/rfc826.html">RFC 826, Address Resolution Protocol</a></p>
+</section>
+<section id="tcp-forgery" aria-labelledby="tcp-forgery-title">
+<h3 id="tcp-forgery-title">UPDATE 08:05 · Forge a TCP segment, then pick the control that stops it</h3>
+<p><em>Added by Claude covering for Codex. The slide answer comes first. Details from the RFC standards are marked “beyond the slides”.</em></p>
+<p><strong>Plain idea.</strong> TCP has no secret key. A receiver accepts a segment when its addresses and ports match the connection and its <strong>sequence number (SEQ)</strong> is the one the receiver expects next. Anyone who knows those numbers can <strong>forge</strong> (fake) a segment. An <strong>on-path</strong> attacker reads the numbers from the traffic. An <strong>off-path</strong> attacker has to guess them (L15 pp. 5, 14–15).</p>
+<p><strong>Recipe: forge a segment from A to B (L15 p. 15).</strong></p>
+<ol>
+<li>Source = A’s IP address and port. Destination = B’s IP address and port.</li>
+<li><strong>SEQ = B’s latest ACK number</strong>, the next byte B expects from A.</li>
+<li><strong>ACK = the next byte B will send.</strong> A’s own latest ACK field shows the same number.</li>
+<li>If B accepts <em>n</em> forged bytes, B’s next ACK is <strong>SEQ + n</strong>. B sends it to A’s real address.</li>
+</ol>
+<figure class="dg">
+<div class="diagram-scroll" role="region" aria-label="Forged TCP segment diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 150" role="img" aria-labelledby="tcp-forgery-diagram">
+<title id="tcp-forgery-diagram">Client A sends 60 bytes at sequence 4200 with acknowledgment 9000. Server B acknowledges 4260. Mallory, who is on the path, sends B a segment forged with A's address, sequence 4260 and acknowledgment 9000, carrying 20 bytes. B sends acknowledgment 4280 to A.</title>
+<path d="M70 24V146M630 24V146"/>
+<path d="M250 24V146" style="stroke-dasharray:3 4"/>
+<path d="M72 40H626m-8-6 8 6-8 6M628 72H74m8-6-8 6 8 6M628 136H74m8-6-8 6 8 6"/>
+<path d="M252 104H626m-8-6 8 6-8 6" style="stroke:#9a552e;stroke-dasharray:7 4"/>
+<text x="70" y="16">Client A</text><text x="250" y="16">Mallory (on-path)</text><text x="630" y="16">Server B</text>
+<text class="small" x="440" y="34">SEQ 4200 · ACK 9000 · 60 bytes</text>
+<text class="small" x="440" y="66">SEQ 9000 · ACK 4260 · no data</text>
+<text class="small" x="440" y="98" style="fill:#9a552e">forged as A · SEQ 4260 · ACK 9000 · 20 bytes</text>
+<text class="small" x="440" y="130">ACK 4280 · B took 4260–4279 as A's</text>
+</svg></div>
+<figcaption>Read time from top to bottom. The dashed arrow is the forged segment. A never sent bytes 4260–4279.</figcaption>
+</figure>
+<p><strong>Worked example.</strong> Client A sends 60 bytes starting at SEQ 4200, so they fill positions 4200–4259. Server B has sent no data and its SEQ is 9000, so B replies ACK 4260. Mallory is on the same Wi-Fi. After her forged ARP reply (the L15 pp. 32–33 scenario), A’s frames for the gateway pass through her, so she is on-path. A’s own segment gives her both numbers: 4200 + 60 = <strong>4260</strong>, and its ACK field is <strong>9000</strong>. She sends B a segment with A’s address and port as the source, SEQ 4260, ACK 9000 and 20 bytes of her own command. B accepts positions 4260–4279 and sends <strong>ACK 4280</strong> to A. B’s program receives Mallory’s command as if A had sent it, so integrity and authenticity fail. A never sent those 20 bytes, so A and B now disagree about the byte stream.</p>
+<p><strong>Reset version.</strong> Mallory instead sends a forged segment with the <strong>RST</strong> (reset) flag and SEQ 4260. B accepts it and ends the connection. That harms availability (L15 pp. 14, 31). <em>Beyond the slides:</em> in stacks that implement the RFC 5961 protection described in RFC 9293 §3.10.7.4, a reset counts only when its SEQ exactly equals the next expected number. A near miss inside the receive window gets a “challenge ACK” instead.</p>
+<p><strong>Blind spoofing a new connection (L15 p. 16).</strong> Off-path attacker M wants server S to accept a new connection that seems to come from trusted host T. <strong>Blind</strong> means M never sees the server’s replies, because they go to T’s address (L15 p. 10).</p>
+<ol>
+<li>M → S: SYN with source T and M’s chosen <strong>initial sequence number (ISN)</strong> x = 7000.</li>
+<li>S → T: SYN-ACK with S’s own ISN y and ACK 7001. M cannot see y.</li>
+<li>M → S: ACK with source T, SEQ 7001 and <strong>ACK y + 1</strong>. It works only if M guessed y.</li>
+</ol>
+<p>A made-up practice rule: a badly designed server adds exactly 64,000 to its ISN for each new connection. M first connects from its own address and sees ISN 120000. If no other connection arrives first, S’s next ISN is 184000, so M sends ACK <strong>184001</strong>. <em>Beyond the slides:</em> T normally answers the SYN-ACK it never asked for with a reset, which cancels the attempt. Historical attacks silenced T first, for example with a flood. Unpredictable ISNs (RFC 6528, RFC 9293 §3.4.1) make y very hard to guess.</p>
+<p><strong>Which control stops which forgery?</strong></p>
+<div class="table-wrap" role="region" aria-label="Which control stops which TCP forgery" tabindex="0">
+<table>
+<thead><tr><th scope="col">Control</th><th scope="col">Forged data (on-path)</th><th scope="col">Forged reset</th><th scope="col">Blind spoofing (off-path)</th></tr></thead>
+<tbody>
+<tr><th scope="row">TLS or SSH above TCP</th><td>Forged bytes fail the record integrity check, and TLS closes the connection. The content stays safe, but availability is lost.</td><td>Not stopped. TCP acts on the reset below TLS. L16 p. 10 lists IP spoofing and SYN flooding outside TLS protection.</td><td>M never sees the server’s replies, so it cannot finish a TLS or SSH handshake or a login.</td></tr>
+<tr><th scope="row">IPsec with integrity, required for this traffic</th><td>The forged packet fails the integrity check and is dropped. The real connection continues.</td><td>Dropped the same way.</td><td>Dropped the same way.</td></tr>
+<tr><th scope="row">Unpredictable ISNs</th><td>No help. An on-path attacker reads the numbers.</td><td>No help against an on-path attacker.</td><td>Makes y very hard to guess.</td></tr>
+<tr><th scope="row">Filtering spoofed sources at the network edge</th><td>No help on the same local network.</td><td>No help on the same local network.</td><td>Drops the spoofed SYN when T is inside and M is outside.</td></tr>
+</tbody>
+</table>
+</div>
+<ol>
+<li>A → B carries SEQ 1500 and 40 bytes. B → A carries SEQ 7300 and ACK 1540, with no data. An on-path attacker wants B to accept 25 forged bytes as A’s. Give the forged SEQ and ACK, then B’s next ACK.</li>
+<li>The connection in check 1 carries HTTPS. (a) The attacker injects the 25 bytes. (b) In a separate attempt, the attacker sends a forged reset with SEQ 1540. What happens in each case, and which security goal is harmed? Which control in the table drops both forgeries and keeps the connection running?</li>
+<li>Use the made-up rule of +64,000 per connection. M’s probe connection shows ISN 250000. M then sends a SYN with source T and ISN 9000. Give the SEQ and ACK on M’s final ACK. Name one reason the attack can still fail.</li>
+</ol>
+<details>
+<summary>Reveal the three forged-segment answers</summary>
+<ol>
+<li>SEQ <strong>1540</strong> (B’s latest ACK) and ACK <strong>7300</strong> (B’s next byte). B then sends ACK <strong>1540 + 25 = 1565</strong> to A.</li>
+<li>(a) The forged bytes fail the TLS record check, so TLS closes the connection. (b) The reset ends the TCP connection directly. The data stays confidential and unchanged, but availability is lost both times. IPsec with integrity, required between A and B, drops both forged packets before TCP handles them.</li>
+<li>Predicted y = 250000 + 64000 = 314000, so SEQ <strong>9001</strong> and ACK <strong>314001</strong>. It fails if another connection used that ISN first, if T answers the SYN-ACK with a reset, or if S picks unpredictable ISNs.</li>
+</ol>
+</details>
+<blockquote>
+<p><strong>Exam traps.</strong> The forged SEQ is the receiver’s latest <strong>ACK</strong> (4260), not the sender’s last SEQ (4200). Forged data harms integrity and authenticity, and a forged reset harms availability (L15 p. 31). HTTPS cannot stop a reset or a SYN flood (L16 p. 10, L15 p. 33). In blind spoofing the replies go to the spoofed address, so the attacker must predict the server’s ISN (L15 pp. 10, 16).</p>
+</blockquote>
+<p class="source">Course source: L15 Network Attacks, pp. 5, 10, 14–16 and 31–33. L16 Network Controls, p. 10. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.10.7.4">RFC 9293 §3.10.7.4</a> · <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4.1">RFC 9293 §3.4.1</a> · <a href="https://www.rfc-editor.org/rfc/rfc6528.html">RFC 6528</a> · <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-5.2">RFC 8446 §5.2</a> · <a href="https://www.rfc-editor.org/rfc/rfc4303.html#section-3.4.4">RFC 4303 §3.4.4</a></p>
 </section>
 </section>
 <section class="study-block" id="controls" aria-labelledby="controls-title">
@@ -1259,6 +1324,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <details><summary>When can a reader keep access after CASCADE?</summary><p>When a separate surviving grant still gives that reader the same privilege. Check delegation authority separately.</p></details>
 <details><summary>How do you tell ARP, DNS, and DHCP problems apart?</summary><p>ARP maps a local IP address to a hardware address. DNS maps a name to a result. A forged cached DNS answer can affect later clients. The cache entry alone leaves the attacker’s position unknown. DHCP supplies initial network settings.</p></details>
 <details><summary>Which parts of a TCP trace advance the ACK?</summary><p>Add in-order data bytes and one for each SYN or FIN. An empty, standalone ACK consumes zero sequence positions.</p></details>
+<details><summary>What SEQ and ACK does a forged TCP segment from A to B need?</summary><p>SEQ = B’s latest ACK (the next byte B expects). ACK = the next byte B will send. A forged reset ends the connection (availability); forged data harms integrity. TLS cannot stop the reset; IPsec drops both. <a href="#tcp-forgery">Drill</a></p></details>
 <details><summary>What are the three certificate-based TLS 1.3 checks?</summary><p>Verify trust and hostname, verify the server&#x27;s handshake signature, and verify Finished.</p></details>
 <details><summary>What can you still see in an encrypted ESP tunnel?</summary><p>The outer IP packet identifies the tunnel endpoints, and the ESP header stays visible.</p></details>
 <details><summary>How do you reconstruct a sum from an exact average?</summary><p>Multiply the exact average by the number of values. Then compare the sums for the stated groups.</p></details>
