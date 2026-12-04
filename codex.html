@@ -335,6 +335,48 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
     <p class="caption">Priority = estimated exam value × ease of learning, each scored out of 5. The course announcement gives topics. It gives no topic-by-topic weights.</p>
     <p class="month-note"><strong>Before you start.</strong> Confidentiality limits who can read information. Integrity keeps it correct and protects it from unauthorized changes. Availability keeps a service usable. Authenticity verifies an identity or source. A control is a safeguard.</p>
   </section>
+  <section aria-labelledby="ftp-flow-title" class="study-block" id="ftp-flow-drill">
+<h3 id="ftp-flow-title">UPDATE 11:43 · One-minute FTP firewall check</h3>
+<p>File Transfer Protocol (FTP) uses one TCP connection for commands and a second for file or directory data. An inside client C uses an outside server S. The firewall permits new outbound TCP to S on port 21 and replies in that same permitted flow. It has no FTP helper to read the commands and denies everything else. Compare the two data modes separately.</p>
+<div class="table-wrap" role="region" aria-label="FTP control and data connections" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>TCP traffic</th>
+<th>Direction and endpoints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open the control connection</td>
+<td>Outbound · C:51000 → S:21</td>
+</tr>
+<tr>
+<td>Reply on that connection</td>
+<td>Inbound · S:21 → C:51000</td>
+</tr>
+<tr>
+<td>Open active (PORT) data</td>
+<td>Inbound · S:20 → C:51001</td>
+</tr>
+<tr>
+<td>Open passive (PASV) data</td>
+<td>Outbound · C:51002 → S:50050</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ol>
+<li>Which rows pass? For each blocked row, give the first reason it misses the allow rules.</li>
+<li>Add a rule for new outbound TCP to S on ports 50000–50100, and allow replies to those flows. Which data opening now passes? What if S instead advertises port 50101?</li>
+</ol>
+<details>
+<summary>Reveal FTP firewall answers</summary>
+<p><strong>1.</strong> The control opening and reply pass. The active data opening is a new inbound connection, so its ports miss the saved control flow. The passive data opening goes to port 50050, so it misses the outbound rule for port 21.</p>
+<p><strong>2.</strong> The passive opening to 50050 passes, and its replies can use its own saved flow. Active stays blocked. Port 50101 falls outside the allowed range. An FTP-aware firewall can read the control exchange and use policy to permit a negotiated data flow temporarily.</p>
+</details>
+<p>Course source: L17 Firewalls pp. 9, 14–15. <a href="https://www.rfc-editor.org/rfc/rfc959.html#section-3.2">FTP control and data connections · RFC 959 §3.2</a> · <a href="https://nvlpubs.nist.gov/pubs/SpecialPublications/NIST.SP.800-41r1.pdf#page=14">Stateful inspection · NIST SP 800-41 Rev. 1 §2.1.2</a></p>
+</section>
   <section class="study-block" id="firewalls" aria-labelledby="firewalls-title">
 <h2 id="firewalls-title"><span class="block-time">05:00–05:25 Central</span>Firewalls and return traffic</h2>
 <div class="lesson-board" data-study-board="where-rules-act" data-color="rust"></div>
@@ -445,7 +487,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <blockquote>
 <p><strong>Exam traps.</strong> A packet's ACK flag, which marks an acknowledgment, is only a bit in the packet. It cannot replace a record of a permitted connection. A basic packet filter checks TCP ports like 80 (usual for HTTP) or 443 (usual for HTTPS). A port match tells you what number is in the header. Identifying the application takes additional evidence (L17 pp. 5, 15).</p>
 </blockquote>
-<div class="source">Course source: L17 Firewalls, pp. 2–21, especially pp. 5–15. <a href="#cidr-rule-order">Practice a /27 rule.</a></div>
+<div class="source">Course source: L17 Firewalls, pp. 2–21, especially pp. 5–15. <a href="#cidr-rule-order">Practice a /27 rule.</a> <a href="#ftp-flow-drill">Try the one-minute FTP check.</a></div>
 <h3 id="nat-reply">UPDATE 06:08 · Trace a NAT reply and check the firewall</h3>
 <p>Two TCP clients contact <code>198.51.100.34:443</code>. NAT saves a <strong>mapping</strong> between each inside and public endpoint.</p>
 <div class="table-wrap nat-map" role="region" aria-label="NAT endpoint mappings" tabindex="0">
