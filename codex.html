@@ -890,6 +890,27 @@ GRANT UPDATE (on_hand) ON stock TO inventory_app;
   </svg></div>
   <figcaption>All three checks must succeed in the certificate-based TLS 1.3 handshake shown here.</figcaption>
 </figure>
+<section id="tls-scope" aria-labelledby="tls-scope-title">
+<h3 id="tls-scope-title">UPDATE 10:35 · What TLS can and cannot protect (L16 p. 10)</h3>
+<p>For HTTPS over TCP, the browser first sets up TCP, then starts TLS. TLS sends web data in encrypted chunks called <strong>records</strong>. The receiver checks each protected record before accepting it.</p>
+<p><strong>TLS protects against:</strong></p>
+<ul>
+<li><strong>Changes to protected data.</strong> The receiver checks each record and rejects it if someone changed it in transit.</li>
+<li><strong>Passive sniffing of content.</strong> Someone watching the packets sees encrypted web data. The packets' IP addresses remain visible.</li>
+<li><strong>Server impersonation.</strong> The browser checks that the certificate is trusted and names the requested site. The server proves it holds the matching private key.</li>
+</ul>
+<p><strong>Outside this HTTPS connection's TLS protection:</strong></p>
+<ul>
+<li><strong>IP spoofing.</strong> The source address sits in the IP header, where TLS does not check it.</li>
+<li><strong>DNS poisoning.</strong> A resolver looks up and saves domain-to-address answers outside the site's TLS connection. TLS cannot stop it from saving a forged answer.</li>
+<li><strong>TCP SYN flooding.</strong> Pending TCP connection requests can fill the server's queue before legitimate clients get to start TLS.</li>
+</ul>
+<p><strong>Self-check.</strong> A resolver saves a forged address for <code>library.example</code>. The server at that address presents a trusted certificate for <code>archive.example</code> only. What does the browser reject, and what stays poisoned?</p>
+<details>
+<summary>Reveal the TLS scope answer</summary>
+<p>The browser rejects the connection because the certificate's name fails to match the name in the URL. The resolver's saved DNS answer stays poisoned. The fake server fails the identity check, and the real site may still be unreachable.</p>
+</details>
+</section>
 <figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 97" role="img" aria-labelledby="esp-title"><title id="esp-title">ESP transport mode leaves the original IP header visible. ESP tunnel mode exposes a new outer IP header and encrypts the original IP packet when encryption is enabled.</title>
 <text x="71" y="30">Transport</text><text x="71" y="76">Tunnel</text>
 <rect x="140" y="10" width="179" height="30" rx="4"/><text x="229" y="30">Original IP header</text>
@@ -1831,13 +1852,14 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 </code></pre>
 <p><strong>c.</strong> C1 matches Imani, Niko and Rosa: <strong>3 rows, $90 + $40 + $75 = $205</strong> (1). T matches Niko (Day shift, but 3 hours) and Rosa (Night shift): <strong>2 rows, $40 + $75 = $115</strong> (1). Both match at least 2 rows, so the database answers both.</p>
 <p><strong>d.</strong> count(C) = 3 − 2 = <strong>1</strong> (1). Imani's reimbursement = $205 − $115 = <strong>$90</strong> (1).</p>
-<p><strong>e.</strong> Award 1 point for a control with a correct reason and 1 for a matching trade-off.</p>
+<p><strong>e. UPDATE 10:40 · Grading.</strong> Award 1 point for a rule that blocks one query or withholds the information needed for exact subtraction, with a reason. Award 1 point for its trade-off.</p>
 <ul>
-<li><strong>Tracking what the user knows</strong> (a query control that limits overlap with earlier queries): T overlaps C1 in all but one row, so it is refused. Costly to implement.</li>
-<li><strong>Partitioning</strong> into a Harbor group and a Ridge group: T covers only part of a group, so it is refused. Users cannot ask about other subsets.</li>
-<li><strong>Item controls</strong> (ranges, approximate answers) or <strong>disguise</strong> (random perturbation, rounding, swapping): the subtraction is no longer exact. Everyone gets less precise answers.</li>
-<li>No credit for suppressing small queries alone: both queries pass the 2-row minimum. A minimum of 3 refuses this T, but all 6 rows ($320) minus the 5 outside the target ($230) still gives 1 row and $90.</li>
+<li><strong>Track overlap.</strong> Refuse T because its row set differs from the earlier C1 by only one row. Keeping query history and comparing row sets costs work.</li>
+<li><strong>Partition into Harbor and Ridge.</strong> Answer only for whole branches. T covers part of Harbor, so refuse it. Users lose reports on smaller subsets.</li>
+<li><strong>Limit the response.</strong> Return counts and withhold reimbursement sums. The counts reveal the number of matching rows. Users lose even allowed groups' reimbursement totals.</li>
+<li><strong>Raise the minimum from two to three.</strong> This blocks T and earns credit for this pair. Legitimate two-row reports are blocked too. A different pair still leaks $90 ($320 for 6 rows minus $230 for 5 rows).</li>
 </ul>
+<p><strong>Check the actual numbers.</strong> Rounding each total to the nearest $5 still gives $205 and $115, so the difference is exactly $90. A disguise or approximation answer earns credit if it explains how its rule prevents exact recovery from these two reports.</p>
 <div class="source">Course source: L14 pp. 40–46 (tracker algebra pp. 40–43, controls pp. 45–46). C4 rewritten 03:25 by Claude covering for Codex (D-codex-29, D-codex-31).</div>
 <h4 id="mock-c5-control-scope">C5 · Control scope</h4>
 <p><strong>a.</strong> DNS cache poisoning (1). The shared resolver saved the forged answer, so later clients can receive it from the cache (1).</p>

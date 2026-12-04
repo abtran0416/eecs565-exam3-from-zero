@@ -2347,6 +2347,12 @@ Instead, define a role <strong>"Nurse"</strong> with the 40 permissions and put 
   - <strong>Cardinality</strong>: a <strong>maximum</strong> number of users per role (e.g. one CEO). A minimum is hard to enforce.
   - <strong>Prerequisite roles</strong>: you can get role B only if you already have role A.
 - <strong>Administrative changes</strong> [L14 p. 28]. People join and leave roles, so user–role assignments usually change more often than role definitions and role permissions. RBAC supports least privilege and separation of duty.</p>
+<p><strong>UPDATE 10:37 · Two meanings of static and dynamic.</strong></p>
+<ul>
+<li><strong>Compare the standing records with a session (L14 p. 25).</strong> User assignment (UA) and permission assignment (PA) are static relations. They record which roles a person may use and what each role permits. A session is dynamic because the active roles can vary by session. The slide describes a design with fewer roles than users and fewer roles than protected objects, such as tables.</li>
+<li><strong>Compare how often administrators change records (L14 p. 28).</strong> User–role assignment is dynamic because people join, leave or change jobs. Role–permission grants and role–role inheritance links are stable because they usually change less often.</li>
+<li><strong>Apply mutual exclusion to the grant itself (L14 p. 27).</strong> Suppose policy makes Reviewer and Auditor exclusive for a ledger-export permission. Once Reviewer has that grant, reject the same grant to Auditor.</li>
+</ul>
 <p><strong>Worked example.</strong> Roles: Nurse (read chart), Doctor (write prescription, inherits Nurse), Purchaser, Approver (mutually
 exclusive). Ann may use Nurse. Bob is authorized to activate Doctor or Nurse individually. Cat may use Purchaser.
 - With Doctor active, can Bob read charts? <strong>Yes</strong>, through inheritance.
@@ -2374,11 +2380,11 @@ exclusive). Ann may use Nurse. Bob is authorized to activate Doctor or Nurse ind
 <p><strong>False.</strong> It sets a <strong>maximum</strong> (e.g. at most one CEO). Minimums are hard to implement.</p>
 </details>
 <ol start="3">
-<li>Which RBAC relation changes most often?</li>
+<li>(UPDATE 10:37) True or false. An assignment can be static on p. 25 and dynamic on p. 28. Explain both labels.</li>
 </ol>
 <details>
 <p><summary>Answer</summary></p>
-<p><strong>User-role assignment</strong> (UA). Role-permission and role-role relations are stable.</p>
+<p><strong>True.</strong> UA is a standing record alongside PA when compared with the roles chosen for a session (p. 25). UA changes more often than role–permission and role–role links as staff change jobs (p. 28).</p>
 </details>
 <blockquote>
 <p><strong>Exam traps.</strong> In RBAC, permissions are <strong>never</strong> given to users directly. A session activates a <strong>subset</strong> of a user's roles.
@@ -2436,7 +2442,7 @@ RBAC can implement <strong>both</strong> DAC (discretionary) and MAC (mandatory 
   filter but is a <strong>different service</strong>: <strong>NAT is not necessarily secure</strong> (it does not fully track TCP state or higher layers; it
   breaks some protocols such as FTP and SIP).</li>
 <li><strong>Circuit-level gateway (proxy):</strong> builds <strong>two TCP connections</strong> (client to proxy, proxy to server) and copies bytes between them,
-  without understanding the application. Example: <strong>SOCKS</strong> (<code>ssh -D 12345 server</code> makes a SOCKS proxy on your machine's port
+  without understanding the application. Example: <strong>Socket Secure (SOCKS)</strong> (<code>ssh -D 12345 server</code> makes a SOCKS proxy on your machine's port
   12345).</li>
 <li><strong>Application proxy (application firewall):</strong> <strong>understands one application protocol</strong> and can filter its content: spam
   filtering (email), phishing detection, removing JavaScript from web pages. A <strong>web application firewall (WAF)</strong> detects <strong>XSS and
@@ -2475,6 +2481,7 @@ RBAC can implement <strong>both</strong> DAC (discretionary) and MAC (mandatory 
 </tr>
 </tbody>
 </table>
+<p><strong>UPDATE 10:37 · Choose by what the device reads [L17 pp. 5, 9–13, 18–19].</strong> A circuit-level gateway can run on its own or as part of an application firewall. Reads application content such as a web address, database query or spam message → <strong>application proxy, such as a web application firewall (WAF) for web traffic</strong>. Relays bytes between two connections without interpreting the application messages → <strong>circuit-level gateway</strong>. Checks just each packet’s headers independently → <strong>stateless packet filter</strong>. Checks headers and separately remembers connections in a table → <strong>stateful filter</strong>.</p>
 <h3 id="sql-injection-related-mini-project-4-practice-l11-pp-511">SQL injection (related Mini-Project 4 practice) [L11 pp. 5–11]</h3>
 <p><strong>SQL injection</strong> happens when a program builds database instructions by joining raw input to SQL text.
 A <strong>parameterized query</strong> gives the database a fixed instruction and sends the input separately as a value.</p>
@@ -2613,7 +2620,7 @@ But <strong>C keeps SELECT</strong> through O's direct grant. Final: <strong>onl
 <li>Match the specified protocol. TCP and UDP have ports. ICMP uses its own message types. A port match alone does not check application content.</li>
 <li>Replies come <strong>from</strong> the server's port (443) <strong>to</strong> the client's random port.</li>
 <li>An ACK flag alone gives no connection history. A stateful filter checks return packets against permitted flows. Direction comes from the interface; "established" is firewall memory, not a header flag.</li>
-<li>Stateless = faster, less secure, more complex rules. Stateful = slower, more secure, simpler rules.</li>
+<li><strong>UPDATE 10:37 · Firewall clues.</strong> Packet headers alone → stateless filter. Headers plus a connection table → stateful filter. Connection relay → circuit-level gateway. Application content → application proxy.</li>
 <li>FTP <strong>active (PORT) = server connects to client</strong> (usually from port 20); <strong>passive (PASV) = client connects to server</strong>. Port 21 = control; data is a separate flow.</li>
 <li>A firewall cannot stop: a compromised inside host, traffic that bypasses it, attacks that match an allowed rule.</li>
 <li>IP spoofing does <strong>not</strong> give an off-path attacker the replies: they are routed to the claimed source address.</li>
@@ -2632,7 +2639,7 @@ But <strong>C keeps SELECT</strong> through O's direct grant. Final: <strong>onl
 <li>TLS = banking site; SSH = admin login; IPsec = traffic the campus policy selects.</li>
 <li>In the lecture’s grant chain, CASCADE removes onward grants. RESTRICT refuses the revoke if an onward grant would be lost. Trace read access and delegation separately for a PostgreSQL alternate path.</li>
 <li>Only the <strong>owner</strong> (and holders WITH GRANT OPTION) can grant. Rows = <strong>view</strong>; columns = column list or view.</li>
-<li>RBAC records which roles a user is allowed to activate. A session chooses which roles to activate now.</li>
+<li><strong>UPDATE 10:37 · RBAC.</strong> UA and PA are static when compared with session activation (p. 25). UA is dynamic when compared with role–permission grants and role–role links (p. 28).</li>
 <li>COUNT = 1 means SUM is the person’s value. Check overlapping releases together. Rounding reduces precision and supplies no general privacy guarantee.</li>
 <li>NAT is not a security device. SQL injection fix = <strong>prepared statements</strong>. Two-phase commit: intent prepares without changing the real records; commit applies; result is all or nothing.</li>
 </ol>
@@ -3075,6 +3082,12 @@ REVOKE SELECT ON employee_eve FROM eve;
 <li><strong>What changes most often over time:</strong> administrators add and remove user–role assignments as people change jobs. Role definitions and their permissions usually change less often. Roles can help implement both DAC (discretionary access control) and MAC (<strong>mandatory access control</strong>, central labels such as Secret) policies.</li>
 <li><strong>A session uses only active roles.</strong> RBAC checks the roles the user has turned on in this session, not every role they are authorized for.</li>
 <li><strong>Worked check:</strong> Jo is authorized to use both Technician (read reports) and Supervisor (inherits read, adds approve). With only Technician active, Jo can read reports. Approval requires activating Supervisor.</li>
+</ul>
+<p><strong>UPDATE 10:37 · Two meanings of static and dynamic.</strong></p>
+<ul>
+<li><strong>Compare the standing records with a session (L14 p. 25).</strong> User assignment (UA) and permission assignment (PA) are static relations. They record which roles a person may use and what each role permits. A session is dynamic because the active roles can vary by session. The slide describes a design with fewer roles than users and fewer roles than protected objects, such as tables.</li>
+<li><strong>Compare how often administrators change records (L14 p. 28).</strong> User–role assignment is dynamic because people join, leave or change jobs. Role–permission grants and role–role inheritance links are stable because they usually change less often.</li>
+<li><strong>Apply mutual exclusion to the grant itself (L14 p. 27).</strong> Suppose policy makes Reviewer and Auditor exclusive for a ledger-export permission. Once Reviewer has that grant, reject the same grant to Auditor.</li>
 </ul>
 <table>
 <thead>
@@ -4131,7 +4144,7 @@ application-level context</strong> (cannot handle dynamically negotiated ports i
 <h3 id="cs-66-proxies-slide-l17-p18-19">6.6 Proxies [slide L17 p18-19]</h3>
 <ul>
 <li><strong>Circuit-level gateway (proxy):</strong> sets up <strong>two TCP connections</strong> (client&lt;-&gt;proxy, proxy&lt;-&gt;server) and relays bytes between them;
-  makes one network an extension of another. Example: <strong>SOCKS</strong> (supports HTTP, FTP, SMTP, POP3, NNTP...). <code>ssh -D 12345 sshserver.com</code>
+  makes one network an extension of another. Example: <strong>Socket Secure (SOCKS)</strong> (supports HTTP, FTP, SMTP, POP3, NNTP...). <code>ssh -D 12345 sshserver.com</code>
   creates a SOCKS proxy on localhost:12345.</li>
 <li><strong>Application firewall (application proxy):</strong> <strong>understands one application protocol</strong> and relays application-level traffic. Less
   generic. Can do spam filtering (SMTP), phishing detection, scrubbing web pages (remove JavaScript); <strong>Web Application Firewalls
@@ -4168,6 +4181,7 @@ application-level context</strong> (cannot handle dynamically negotiated ports i
 </tr>
 </tbody>
 </table>
+<p><strong>UPDATE 10:37 · Choose by what the device reads [L17 pp. 5, 9–13, 18–19].</strong> A circuit-level gateway can run on its own or as part of an application firewall. Reads application content such as a web address, database query or spam message → <strong>application proxy, such as a web application firewall (WAF) for web traffic</strong>. Relays bytes between two connections without interpreting the application messages → <strong>circuit-level gateway</strong>. Checks just each packet’s headers independently → <strong>stateless packet filter</strong>. Checks headers and separately remembers connections in a table → <strong>stateful filter</strong>.</p>
 <p><strong>Implementations:</strong> Linux <strong>iptables/ip6tables (Netfilter)</strong>; <strong>PF</strong> (OpenBSD); <strong>Checkpoint</strong> (stateful, market leader, expensive);
 <strong>Cisco PIX</strong> (stateful, fast, inexpensive); SOCKS servers (OpenSSH, PuTTY); macOS application firewall, Windows firewall. [p20]</p>
 <h3 id="cs-67-segmentation-zero-trust-defense-in-depth-slide-l17-p21">6.7 Segmentation, zero trust, defense in depth [slide L17 p21]</h3>
@@ -4201,7 +4215,7 @@ application-level context</strong> (cannot handle dynamically negotiated ports i
 <li>SSH weak spot = <strong>TOFU first connection</strong>; SSH cannot stop password cracking or traffic analysis.</li>
 <li>In the lecture’s grant chain, CASCADE removes onward grants. RESTRICT refuses the revoke if an onward grant would be lost. A direct, independent read grant survives.</li>
 <li>Table <strong>owner</strong> holds all privileges (DAC). WITH GRANT OPTION = may pass on.</li>
-<li>RBAC distinguishes standing role assignments from roles active in a session. User–role assignments often change as people change jobs.</li>
+<li><strong>UPDATE 10:37 · RBAC.</strong> UA and PA are static when compared with session activation (p. 25). UA is dynamic when compared with role–permission grants and role–role links (p. 28).</li>
 <li>Overlapping released groups can expose private data even when each group passes the minimum-size check.</li>
 <li>COUNT = 1 in a group -&gt; that group's SUM is one person's exact value.</li>
 <li>Two-phase commit: the <strong>intent</strong> phase prepares (locks, computes, saves recovery info) without changing the real records; the <strong>commit</strong> phase applies the changes. Outcome = all or nothing (atomicity).</li>
