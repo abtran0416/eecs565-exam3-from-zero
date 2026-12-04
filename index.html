@@ -426,7 +426,7 @@ most network attacks in this exam.</p>
 <figcaption>Read it as: machine 203.0.113.25, program on port 51515, asks to start (SYN) a TCP connection to the HTTPS program (443) on 10.0.10.10.</figcaption>
 </figure>
 
-<p><strong>The layer stack.</strong> Each protocol lives at a layer. A protection only covers <strong>its own layer and the layers above it</strong>.</p>
+<p><strong>UPDATE 05:52 · The layer stack.</strong> Each protocol lives at a layer. To tell what a control protects, find the messages it handles, the endpoints that use it, and the security property it checks.</p>
 <table>
 <thead>
 <tr>
@@ -463,7 +463,7 @@ most network attacks in this exam.</p>
 </tr>
 </tbody>
 </table>
-<p>So TLS (high up) cannot stop an attack on IP or on TCP setup (lower down). Remember this sentence; it answers many questions.</p>
+<p><strong>Example.</strong> TLS protects the web messages carried in your HTTPS connection to the web server. The separate DNS lookup, local ARP messages, IP headers and TCP setup are outside that connection’s TLS protection. A validating resolver uses DNSSEC to check signed DNS records. This is why mock B1 is <strong>False</strong>. L16 pp. 8–10. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-1">RFC 8446 §1</a></p>
 <p><strong>CIDR notation (you need it for firewall rules).</strong> <code>10.0.10.0/24</code> is a <em>range</em> of addresses. The <code>/24</code> says "the first 24 bits
 must match". Each of the 4 numbers is 8 bits, so <code>/24</code> = <strong>the first 3 numbers are fixed</strong>.</p>
 <table>
@@ -648,11 +648,11 @@ fits. It stops there. If no line fits, the last "default" line decides. [L17 p2-
 4. <strong>Any</strong> column fails? Go to the next rule.
 5. Nothing matched? Use the default (in a default-deny table, the last rule says deny).</p>
 </div>
-<p><strong>Worked example (5 packets through the table above).</strong></p>
+<p><strong>UPDATE 05:52 · Worked example (5 packets through the table above).</strong> The interface is the firewall port the packet arrives on. Inside arrivals are <strong>outbound</strong>. Internet-side arrivals are <strong>inbound</strong>, including replies to clients on the inside. Match direction before checking the addresses and ports. [L17 pp. 4–6]</p>
 <table>
 <thead>
 <tr>
-<th>Packet</th>
+<th>Packet and arrival interface</th>
 <th>Rule 1?</th>
 <th>Rule 2?</th>
 <th>Rule 3?</th>
@@ -661,39 +661,39 @@ fits. It stops there. If no line fits, the last "default" line decides. [L17 p2-
 </thead>
 <tbody>
 <tr>
-<td>A. 203.0.113.25:40000 -&gt; 10.0.10.10:<strong>22</strong> TCP (slide's question)</td>
-<td>dst IP ok, port 22 is not 443: <strong>no</strong></td>
-<td>src not in 10.0.10.0/24: <strong>no</strong></td>
-<td>yes</td>
-<td><strong>DENY</strong> (rule 3)</td>
+<td>A. <strong>Internet (inbound).</strong> 203.0.113.25:40000 -&gt; 10.0.10.10:<strong>22</strong> TCP</td>
+<td>No, destination port 22</td>
+<td>No, direction</td>
+<td>Yes</td>
+<td><strong>Deny (3)</strong></td>
 </tr>
 <tr>
-<td>B. 198.51.100.7:51000 -&gt; 10.0.10.10:443 TCP</td>
-<td><strong>yes</strong> (all columns)</td>
-<td>(not read)</td>
-<td>(not read)</td>
-<td><strong>ALLOW</strong> (rule 1)</td>
+<td>B. <strong>Internet (inbound).</strong> 198.51.100.7:51000 -&gt; 10.0.10.10:443 TCP</td>
+<td><strong>Yes</strong>, all fields</td>
+<td>—</td>
+<td>—</td>
+<td><strong>Allow (1)</strong></td>
 </tr>
 <tr>
-<td>C. 10.0.10.55:51515 -&gt; 93.184.216.34:443 TCP</td>
-<td>dst is not 10.0.10.10: no</td>
-<td><strong>yes</strong></td>
-<td></td>
-<td><strong>ALLOW</strong> (rule 2)</td>
+<td>C. <strong>Inside (outbound).</strong> 10.0.10.55:51515 -&gt; 93.184.216.34:443 TCP</td>
+<td>No, direction</td>
+<td><strong>Yes</strong>, all fields</td>
+<td>—</td>
+<td><strong>Allow (2)</strong></td>
 </tr>
 <tr>
-<td>D. 10.0.10.55:5353 -&gt; 8.8.8.8:53 <strong>UDP</strong> (a DNS lookup)</td>
-<td>no</td>
-<td>port 53 and UDP: no</td>
-<td>yes</td>
-<td><strong>DENY</strong>: this policy breaks name lookups unless DNS is handled elsewhere</td>
+<td>D. <strong>Inside (outbound).</strong> 10.0.10.55:5353 -&gt; 8.8.8.8:53 <strong>UDP</strong></td>
+<td>No, direction</td>
+<td>No, UDP and port 53</td>
+<td>Yes</td>
+<td><strong>Deny (3)</strong>, blocks this DNS lookup</td>
 </tr>
 <tr>
-<td>E. The <em>reply</em> to C: 93.184.216.34:<strong>443</strong> -&gt; 10.0.10.55:51515 TCP, ACK flag</td>
-<td>dst not server: no</td>
-<td>src not inside: no</td>
-<td>yes</td>
-<td><strong>DENY</strong>: with only these rules, replies are blocked, so browsing breaks!</td>
+<td>E. <strong>Internet (inbound).</strong> Reply to C: 93.184.216.34:<strong>443</strong> -&gt; 10.0.10.55:51515 TCP, ACK</td>
+<td>No, destination address and port</td>
+<td>No, direction</td>
+<td>Yes</td>
+<td><strong>Deny (3)</strong>, blocks the web reply</td>
 </tr>
 </tbody>
 </table>
@@ -1144,9 +1144,9 @@ to another local machine (Mallory) → <strong>ARP poisoning</strong>: Mallory i
 <line x1="100" y1="35" x2="218" y2="70" stroke="#333" marker-end="url(#ah4)"/><line x1="100" y1="80" x2="218" y2="85" stroke="#333" marker-end="url(#ah4)"/><line x1="100" y1="125" x2="218" y2="100" stroke="#333" marker-end="url(#ah4)"/>
 <line x1="410" y1="62" x2="507" y2="62" stroke="#333" marker-end="url(#ah4)"/><text x="425" y="55" font-size="10">asks</text>
 <line x1="508" y1="140" x2="412" y2="110" stroke="#b91c1c" stroke-width="2" marker-end="url(#ah4r)"/><text x="415" y="150" fill="#b91c1c" font-size="11">wins the race</text>
-<text x="330" y="172" text-anchor="middle" fill="#b91c1c">One poisoned cache entry fools EVERY client until the TTL expires.</text>
+<text x="330" y="172" text-anchor="middle" fill="#b91c1c">Clients asking for this name may get the forged record while it is cached.</text>
 </svg>
-<figcaption>DNS cache poisoning: worse than spoofing one client, because the resolver serves the lie to everyone.</figcaption>
+<figcaption>DNS cache poisoning: a resolver can reuse one forged record to answer many clients.</figcaption>
 </figure>
 
 <p><strong>Worked example (classify the event).</strong> For each line, find <strong>the thing that was faked</strong>.</p>
@@ -1280,9 +1280,8 @@ Next position after A’s segment = <strong>SEQ + data bytes + 1 if SYN + 1 if F
 </ul>
 <h3 id="read-a-trace-and-classify-tcp-disruptions-l15-pp-1416">Read a trace and classify TCP disruptions [L15 pp. 14–16]</h3>
 <ul>
-<li>A <strong>TCP reset</strong> ends a connection. An unexpected reset accepted from another source harms availability. One reset alone is not
-  proof: TCP also sends legitimate resets (e.g. to a closed port). Look for a reset the real peer did not send (it was still
-  sending) that the receiver accepted because its addresses, ports and SEQ fit.</li>
+<li><strong>UPDATE 05:52 · TCP resets.</strong> A <strong>TCP reset</strong> (RST) aborts a connection when the receiver honors it. TCP also sends legitimate resets, for example when a port is closed. To diagnose injection, corroborate both facts: the receiver accepted the reset and the real peer never sent it.</li>
+<li>The receiver applies its reset checks to the connection’s current state. A sequence number within the receive window (the range the receiver can accept for data) can still fail a stricter reset check. For a live connection, use the endpoint’s response or logs to tell whether it accepted the reset. L15 p. 14. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.10.7.4">RFC 9293 §3.10.7.4</a></li>
 <li><strong>Session hijacking</strong> means another party interferes with an existing session while impersonating a peer. Unauthorized data accepted as a peer’s harms integrity and authenticity.</li>
 <li>TCP numbers help order the conversation. They give no cryptographic proof of identity. Prefer authenticated application data and avoid trusting an address alone.</li>
 </ul>
@@ -1293,11 +1292,11 @@ one line each for SYN flood, an unexpected reset, and impersonation in an existi
 </div>
 <p><strong>Check yourself.</strong></p>
 <ol>
-<li>A -&gt; B: SEQ = 2000 with 300 bytes of data. What ACK number does B send back? What is A's next SEQ?</li>
+<li><strong>UPDATE 05:52 · In-order data.</strong> B expects byte 2000 and has no later bytes buffered. A sends a data-only segment starting at SEQ 2000 with 300 new bytes, all received in order. What ACK does B send back? What SEQ will A use for its next new byte?</li>
 </ol>
 <details>
 <p><summary>Answer</summary></p>
-<p>B sends <strong>ACK = 2300</strong>. A's next SEQ = <strong>2300</strong>.</p>
+<p>Bytes 2000 through 2299 arrived, so B sends <strong>ACK = 2300</strong>. A uses <strong>SEQ = 2300</strong> for its next new byte. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4">RFC 9293 §3.4</a></p>
 </details>
 <ol start="2">
 <li>Client SYN seq = 7000. Server SYN-ACK seq = 9000. Fill in: the SYN-ACK's ack number, and the client's final ACK (seq and ack).</li>
@@ -1396,6 +1395,7 @@ response (<strong>amplification</strong>). [L15 p22-30]</p>
 <h3 id="attack-recognition-table-original-scenarios-facts-checked-against-l15-p31">Attack recognition table (original scenarios; facts checked against L15 p31)</h3>
 <p>Exam questions describe what someone <strong>observed</strong>. Read the clue, name the attack, say why it works, the goal it hurts, and one
 defense.</p>
+<p><strong>UPDATE 05:52 · Read the evidence.</strong> For a forged reset, confirm the receiver accepted it and the real peer did not send it. For DNS cache poisoning, establish that the resolver stored the forged record. L15 pp. 14, 19–20. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.10.7.4">RFC 9293 §3.10.7.4</a></p>
 <table>
 <thead>
 <tr>
@@ -1429,11 +1429,11 @@ defense.</p>
 <td>Drop impossible source addresses at the border; never trust an address alone</td>
 </tr>
 <tr>
-<td>A download stops; the client accepted a reset whose numbers fit the window while the server was still sending</td>
+<td>A download stops after the client honors a reset. The server’s capture shows it sent no reset for this connection.</td>
 <td>Forged TCP reset (RST injection)</td>
-<td>A forged control packet is accepted if addresses, ports and an in-window SEQ fit</td>
+<td>The reset passed this receiver’s checks and ended the connection. Validation depends on TCP state and implementation.</td>
 <td><strong>Availability</strong></td>
-<td>Protect packets below TCP (IPsec); unpredictable numbers make blind guessing hard</td>
+<td>Use IPsec packet authentication between the relevant endpoints.</td>
 </tr>
 <tr>
 <td>A server's half-open queue stays full; thousands of SYNs, almost no final ACKs; real users time out</td>
@@ -1443,11 +1443,11 @@ defense.</p>
 <td>SYN cookies, shorter timeouts, rate limits</td>
 </tr>
 <tr>
-<td>Everyone using the campus resolver gets the wrong address for the library site for hours</td>
+<td>The campus resolver’s cache contains a forged address record for <code>library.example</code>, which it serves to later clients asking for that name.</td>
 <td>DNS cache poisoning</td>
-<td>Answers accepted without checking origin; one forged answer gets accepted and cached</td>
+<td>The resolver stored the forged record and can reuse it until it expires or is removed.</td>
 <td><strong>Integrity</strong> of name resolution</td>
-<td>DNSSEC validation; random query IDs and ports; recursion for own clients only</td>
+<td>Use DNSSEC validation to verify signed records.</td>
 </tr>
 <tr>
 <td>A site's link is full of traffic from thousands of sources, or of DNS replies it never asked for</td>
@@ -2518,10 +2518,8 @@ B4. A stateless packet filter is generally faster than a stateful one.
 B5. In RBAC, the user-role relation is more stable than the role-permission relation.
 B6. AH provides confidentiality for the IP payload.</p>
 <p><strong>Part C. Short answer</strong></p>
-<p>C1 (6 pts). Rules: 1 <code>allow * * 10.0.10.10 443 TCP</code>; 2 <code>allow 10.0.10.0/24 * * 443 TCP</code>; 3 <code>deny * * * * *</code>.
-For each packet give the verdict and the rule: (i) 203.0.113.5:41000 -&gt; 10.0.10.10:443 TCP; (ii) 203.0.113.5:41000 -&gt;
-10.0.10.10:80 TCP; (iii) 10.0.10.30:52000 -&gt; 198.51.100.4:443 TCP; (iv) 198.51.100.4:443 -&gt; 10.0.10.30:52000 TCP ACK (stateless
-filter). (v) What one rule would fix (iv) on a stateful firewall?</p>
+<p><strong>UPDATE 05:52 · C1 (6 pts).</strong> The firewall has an Internet interface (inbound arrivals) and an inside interface (outbound arrivals). Rules in order are (1) allow <strong>inbound</strong> TCP to <code>10.0.10.10:443</code>, (2) allow <strong>outbound</strong> TCP from <code>10.0.10.0/24</code> to any address on destination port 443, (3) deny either direction. Other fields are unrestricted.</p>
+<p>Give the verdict and rule for each packet in the stateless filter. (i) Internet interface, 203.0.113.5:41000 -&gt; 10.0.10.10:443 TCP. (ii) Internet interface, 203.0.113.5:41000 -&gt; 10.0.10.10:80 TCP. (iii) Inside interface, 10.0.10.30:52000 -&gt; 198.51.100.4:443 TCP. (iv) Internet interface, 198.51.100.4:443 -&gt; 10.0.10.30:52000 TCP with ACK. This is the reply to (iii). (v) Where would you put a stateful rule to allow (iv), and what must it match?</p>
 <p>C2 (6 pts). The release team proposes a reimbursement total of $320 for six staff and $285 for the same group without Theo. Both counts meet a minimum of three. What do the reports reveal and why? Name one step the release team can take before publishing.</p>
 <p>C3 (4 pts). A receiver expecting SEQ 4000 accepts a segment with 250 data bytes and FIN. What ACK goes back? How much sequence space would a pure ACK use?</p>
 <p>C4 (4 pts). Owner O: <code>GRANT SELECT ON T TO A WITH GRANT OPTION;</code> A: <code>GRANT SELECT ON T TO B WITH GRANT OPTION;</code> B:
@@ -2532,10 +2530,7 @@ filter). (v) What one rule would fix (iv) on a stateful firewall?</p>
 <p><strong>A.</strong> A1 <strong>b</strong>. A2 <strong>c</strong>. A3 <strong>d</strong> (the inner header is encrypted because ESP confidentiality is enabled). A4 <strong>b</strong> (first match: the deny at
 rule 2 blocks all outbound web; rule 3 is shadowed; "more specific" does not matter). A5 <strong>b</strong>. A6 <strong>c</strong>. A7 <strong>b</strong>. A8 <strong>b</strong>.</p>
 <p><strong>B.</strong> B1 <strong>False</strong>. TLS authenticates the web peer. Validating DNSSEC checks signed DNS data. B2 <strong>False</strong>. Replies go to the address in the source field, so an off-path attacker does not see them. B3 <strong>True</strong> [L14 p. 19]. B4 <strong>True</strong>, as a general comparison in L17 p. 15. B5 <strong>False</strong>. User–role assignments usually change when people change jobs. B6 <strong>False</strong>. AH supplies integrity and origin authentication.</p>
-<p><strong>C1.</strong> (i) <strong>allow, rule 1</strong>. (ii) port 80: rule 1 no, rule 2 no (source not inside), <strong>deny, rule 3</strong>. (iii) <strong>allow, rule 2</strong>.
-(iv) rule 1 no (destination is not the server), rule 2 no (source is not inside), <strong>deny, rule 3</strong>: the reply is blocked, so
-browsing breaks. (v) Put an allow rule that matches <strong>state = established</strong> at the top (<code>allow * * * * TCP</code>, state established; this is the
-firewall's memory, not a header flag). The state table lets in replies that belong to connections opened from inside. On a stateless filter you would instead add <code>allow * 443 10.0.10.0/24 * TCP ACK</code>.</p>
+<p><strong>C1.</strong> (i) Inbound to the listed server and port, <strong>allow, rule 1</strong>. (ii) Inbound to port 80 misses the listed service and the outbound rule, <strong>deny, rule 3</strong>. (iii) Outbound from the inside subnet to port 443, <strong>allow, rule 2</strong>. (iv) The reply arrives inbound at the client’s address and port, missing both allow rules. <strong>Deny, rule 3</strong>. (v) Put an inbound TCP allow rule before the default deny. Require a match to the reverse direction of a saved, allowed flow (<strong>state = established</strong>). Award 1 point for the placement and 1 for the saved-flow requirement.</p>
 <p><strong>C2.</strong> <strong>6 − 5 = 1</strong> employee, Theo (2 pts). <strong>$320 − $285 = $35</strong> is Theo’s reimbursement (2 pts). Review the overlapping reports together and withhold or redesign the second report (2 pts).</p>
 <p><strong>C3.</strong> <strong>ACK = 4251</strong>. The 250 bytes advance the count from 4000 to 4250, and FIN uses one more position (2 pts). A pure ACK uses <strong>zero</strong> sequence positions (2 pts).</p>
 <p><strong>C4.</strong> A loses SELECT. A's grant to B is removed, so B loses SELECT (B had no other source). B's grant to C is removed with it.
@@ -3411,6 +3406,7 @@ structure such as sortable column names. <a href="https://cheatsheetseries.owasp
 <h3 id="cs-39-attack-recognition-table-original-scenarios-facts-checked-against-l15-p-31">3.9 Attack recognition table (original scenarios; facts checked against L15 p. 31)</h3>
 <p>Read the <strong>clue</strong> column first: exam questions describe what someone observed. Then name the attack, say why it works, the goal it
 hurts, and one defense.</p>
+<p><strong>UPDATE 05:52 · Read the evidence.</strong> For a forged reset, confirm the receiver accepted it and the real peer did not send it. For DNS cache poisoning, establish that the resolver stored the forged record. L15 pp. 14, 19–20. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.10.7.4">RFC 9293 §3.10.7.4</a></p>
 <table>
 <thead>
 <tr>
@@ -3444,11 +3440,11 @@ hurts, and one defense.</p>
 <td>Drop impossible source addresses at the border; never trust an address alone</td>
 </tr>
 <tr>
-<td>A download stops; the client accepted a reset whose numbers fit the window while the server was still sending</td>
+<td>A download stops after the client honors a reset. The server’s capture shows it sent no reset for this connection.</td>
 <td>Forged TCP reset (RST injection)</td>
-<td>A forged control segment is accepted if it has the right addresses, ports and an in-window SEQ</td>
+<td>The reset passed this receiver’s checks and ended the connection. Validation depends on TCP state and implementation.</td>
 <td><strong>Availability</strong></td>
-<td>Protect packets cryptographically below TCP (IPsec); unpredictable numbers make blind guessing hard</td>
+<td>Use IPsec packet authentication between the relevant endpoints.</td>
 </tr>
 <tr>
 <td>A server's half-open queue stays full; thousands of SYNs, almost no final ACKs; real users time out</td>
@@ -3458,11 +3454,11 @@ hurts, and one defense.</p>
 <td>SYN cookies, shorter timeouts, rate limits</td>
 </tr>
 <tr>
-<td>Everyone using the campus resolver gets the wrong address for the library site for hours</td>
+<td>The campus resolver’s cache contains a forged address record for <code>library.example</code>, which it serves to later clients asking for that name.</td>
 <td>DNS cache poisoning</td>
-<td>Answers accepted without checking origin; attacker gets one forged answer accepted and cached</td>
+<td>The resolver stored the forged record and can reuse it until it expires or is removed.</td>
 <td><strong>Integrity</strong> of name resolution</td>
-<td>DNSSEC validation; random query IDs and ports; recursion for own clients only</td>
+<td>Use DNSSEC validation to verify signed records.</td>
 </tr>
 <tr>
 <td>A site's link is full of traffic from thousands of sources, or of DNS replies it never asked for</td>
