@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- UPDATE 05:38. Codex covering for Claude. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -97,33 +98,66 @@ svg text{font-family:var(--f-body)}
 @media print{.bar,.lab,.chips,#v-cards,#v-quiz{display:none}.view[hidden]{display:block}details::details-content{content-visibility:visible;display:block}body{font-size:11pt}}
 @media (max-width:600px){body{font-size:16px}.sched li{grid-template-columns:24px 52px 1fr}.sched .m{display:none}h1{font-size:1.8rem}}
 </style>
+<link rel="stylesheet" href="study-visuals.css">
+<script defer src="visual-guide/visuals.js"></script>
+<script defer src="study-visuals.js"></script>
 </head>
 <body>
+<nav class="study-navigation" aria-label="Exam 3 study routes">
+  <div>
+    <a href="index.html" aria-current="page">Full lesson</a>
+    <a href="codex.html">Shorter lesson</a>
+    <a href="visual-guide/index.html#visuals">Visual atlas</a>
+  </div>
+</nav>
 <header class="bar"><div class="in">
 <span class="clock" id="clock">--:--</span><span class="timer" id="timer"></span>
 <span class="now" id="now">Loading the plan…</span>
-<nav aria-label="Sections"><a href="#v-plan">Plan</a><a href="#v-lesson">Lesson</a><a href="#v-sheet">Cheat sheet</a><a href="#v-cards">Flashcards</a><a href="#v-quiz">Quiz</a><a href="#b11">Mock exam</a><a href="#traps">Traps</a></nav>
+<nav aria-label="Sections"><a href="#v-plan">Plan</a><a href="#v-lesson">Lesson</a><a href="#visual-overview">Pictures</a><a href="#v-sheet">Cheat sheet</a><a href="#v-cards">Flashcards</a><a href="#v-quiz">Quiz</a><a href="#b11">Mock exam</a><a href="#traps">Traps</a></nav>
 <span id="progtxt" style="font-size:.85rem"></span>
 </div><div class="prog"><i id="prog"></i></div></header>
 <main class="wrap">
 
 <section class="view" id="v-plan">
-<h1>EECS 565 Exam 3 From Zero</h1>
-<p>Database security, network attacks, network controls and firewalls, taught from nothing. Start at 05:00 and follow the plan. Every block goes: idea → facts → worked example → BLURT → self-check → traps.</p>
+<div class="study-hero">
+  <div>
+    <h1>EECS 565 exam 3 from zero</h1>
+    <p>Follow one request from your browser to a database. See where firewalls, permissions, and encryption protect it.</p>
+    <div class="study-hero-actions">
+      <a class="study-start" href="#b0">Start the full lesson</a>
+      <a class="study-start secondary" href="#visual-overview">Browse by picture</a>
+    </div>
+  </div>
+  <img src="visual-guide/images/request-path.webp" width="1200" height="800" fetchpriority="high" alt="A laptop connects through a network switch to a server and its database.">
+</div>
+<h2>Choose a study route</h2>
+<nav class="study-choices" aria-label="Choose a study route">
+  <a href="#firstpass"><strong>40-minute first pass</strong><span>One worked problem from each lecture.</span></a>
+  <a href="#b0"><strong>Full lesson</strong><span>Start with basic terms and follow the 05:00–11:30 study plan.</span></a>
+  <a href="codex.html"><strong>Shorter lesson</strong><span>Follow the 05:00–08:10 plan, starting with firewalls.</span></a>
+</nav>
+<p>The times in the study routes are suggested study times. The instructor’s announcement lists the exam during lecture.</p>
+
+<h2 id="visual-overview">Choose a topic by picture</h2>
+<div class="study-map">
+  <a href="#b1"><img src="visual-guide/images/request-path.webp" width="1200" height="800" decoding="async" alt=""><strong>Firewall decisions</strong><span>Which packet gets through?</span></a>
+  <a href="#b5"><img src="visual-guide/images/database-access.webp" width="1200" height="800" decoding="async" alt=""><strong>Database permissions</strong><span>Who can read or delegate?</span></a>
+  <a href="#b6"><img src="visual-guide/images/aggregate-report.webp" width="1200" height="800" loading="lazy" decoding="async" alt=""><strong>Private facts from public totals</strong><span>Which row changed?</span></a>
+  <a href="#b2"><img src="visual-guide/images/packet-labels.webp" width="1200" height="800" loading="lazy" decoding="async" alt=""><strong>Network addresses</strong><span>Which label went wrong?</span></a>
+  <a href="#b3"><img src="visual-guide/images/tcp-conversation.webp" width="1200" height="800" loading="lazy" decoding="async" alt=""><strong>The TCP handshake</strong><span>What does the peer expect next?</span></a>
+  <a href="#b8"><img src="visual-guide/images/vpn-tunnel.webp" width="1200" height="800" loading="lazy" decoding="async" alt=""><strong>Protected connections</strong><span>What stays visible in transit?</span></a>
+</div>
+<p class="visual-atlas-link"><a href="visual-guide/index.html#visuals">Browse the complete visual atlas</a></p>
+
+<h2>Exam details</h2>
 <div class="facts">
-<div><b>Exam</b>Friday, December 4, 2026, during lecture (Dec. 2 announcement)</div>
+<div><b>Exam</b>Friday, December 4, 2026, during lecture (Dec. 2 course announcement).</div>
 <div><b>Scope</b>L14 database security · L15 network attacks · L16 network controls · L17 firewalls</div>
 <div><b>Format [verify]</b>Earlier exams: multiple choice, true/false, short answer</div>
 <div><b>Aids [verify]</b>Earlier exams: one double-sided letter sheet, no calculator. Closed book (L1 pp. 14–16)</div>
 </div>
-<div class="callout"><b>Pick your path.</b>
-<div class="paths">
-<div><b>A. Full lesson (05:00–11:30).</b> Follow the schedule below, top to bottom. Tick each block when done. The bar at the top shows the current block.</div>
-<div><b>B. 40-minute first pass.</b> Short on time? Do the <a href="#firstpass">first-pass route</a> (one question per lecture), then the <a href="#v-quiz">quiz</a>, then the <a href="#traps">traps</a>.</div>
-<div><b>C. Second teacher.</b> Read <a href="codex.html">the Codex page</a> and do the full <a href="pdf/PRACTICE-EXAM.pdf">practice exam PDF</a>. Compare where the two teachers explain things differently.</div>
-</div></div>
 
-<h2 style="margin-top:1.5rem">Your schedule</h2>
+<h2>Your schedule</h2>
 <p>Ticks are saved in this browser. The highlighted row follows your clock.</p>
 <ul class="sched" id="sched"></ul>
 <button type="button" class="btn" id="reset-sched">Clear all ticks</button>
@@ -145,7 +179,7 @@ svg text{font-family:var(--f-body)}
 <li><a href="pdf/LESSON-CLAUDE.pdf">pdf/LESSON-CLAUDE.pdf</a>: This lesson as a PDF (answers printed)</li>
 <li><a href="pdf/LESSON-CODEX.pdf">pdf/LESSON-CODEX.pdf</a>: Second teacher: the Codex lesson</li>
 <li><a href="pdf/PRACTICE-EXAM.pdf">pdf/PRACTICE-EXAM.pdf</a>: Full practice exam, 100 points, with worked key</li>
-<li><a href="codex.html">codex.html</a>: Second interactive page (Codex version)</li></ul>
+</ul>
 <div class="trapbox"><b>Before you print:</b> confirm on Canvas that a note sheet is allowed for Exam 3 and its size. Print at 100% scale, double-sided.</div>
 
 <h2>Free extra help (optional)</h2>
@@ -250,7 +284,7 @@ svg text{font-family:var(--f-body)}
 <h3 id="your-full-morning-schedule">Your full morning schedule</h3>
 <p>The schedule with saved checkboxes is on the <a href="#v-plan">Plan tab</a>. For a 40-minute overview, use the <a href="#firstpass">first-pass route</a>.</p>
 <h3 id="firstpass">05:00 first pass through all four lectures</h3>
-<p>Use this alternate route if you have about 45 minutes, or if you want to see all four lectures before going deeper. Try each question, then open its solution.</p>
+<p>Use this alternate route if you have about 40 minutes, or if you want to see all four lectures before going deeper. Try each question, then open its solution.</p>
 <table>
 <thead>
 <tr>
@@ -292,6 +326,11 @@ svg text{font-family:var(--f-body)}
 <p>If you have five more minutes, review <a href="#b9">active roles</a> and the <a href="#b6">first disclosure example</a>.</p>
 <hr />
 <h2 id="b0">05:00 Block 0. The 15 words everything else needs</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/request-path.webp" width="1200" height="800" loading="lazy" decoding="async" alt="A laptop, network switch, server and storage disks connected in order.">
+  <figcaption><strong>Follow one library lookup</strong>The browser asks. The network carries. The server looks up the answer in the database and sends it back.</figcaption>
+</figure>
+<div class="lesson-board" data-study-board="one-lookup" data-color="blue"></div>
 <div class="idea">
 <p><strong>The idea.</strong> The Internet works like a postal system. Your data is cut into small envelopes called <strong>packets</strong>. Each envelope
 has a label on the front (the <strong>header</strong>: who it is from, who it is to) and a letter inside (the <strong>payload</strong>: the actual data).
@@ -507,6 +546,15 @@ reply comes <strong>from</strong> port 443.</p>
 </blockquote>
 <hr />
 <h2 id="b1">05:20 Block 1. Firewalls: reading a rule table</h2>
+<figure class="study-diagram">
+  <figcaption><strong>Two decisions at the boundary</strong>Ask which evidence the firewall is checking for this traffic.</figcaption>
+  <ol>
+    <li><strong>New inbound visit</strong><span>Compare direction, destination, protocol, and port against the policy.</span></li>
+    <li><strong>Reply to a saved flow</strong><span>Check both reversed address and port pairs against the state entry.</span></li>
+    <li><strong>No matching permission</strong><span>Use the policy’s fallback action, which is deny in the worked examples.</span></li>
+  </ol>
+</figure>
+<div class="lesson-board" data-study-board="rule-order" data-color="rust"></div>
 <div class="idea">
 <p><strong>The idea.</strong> A <strong>firewall</strong> is a guard at the door between a trusted inside network and the untrusted Internet. It has a
 <strong>numbered checklist</strong> (the rule table). For each packet it reads the list <strong>from the top</strong> and obeys the <strong>first</strong> line that
@@ -958,7 +1006,13 @@ port 443, TCP: <strong>yes. ALLOW by rule 2.</strong> (The web server may browse
 <hr />
 <div id="fw-lab" class="lab"></div>
 
+<div class="lesson-board" data-study-board="saved-connection" data-color="rust"></div>
 <h2 id="b2">05:50 Block 2. Spoofing attacks: sniffing, ARP, IP, DHCP, DNS</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/packet-labels.webp" width="1200" height="800" loading="lazy" decoding="async" alt="A blue envelope holds a green envelope, which holds a purple card.">
+  <figcaption><strong>Three labels, three different jobs</strong>The outer frame reaches the next device. The IP packet names the destination. The transport header identifies the service.</figcaption>
+</figure>
+<div class="lesson-board" data-study-board="hop-labels" data-color="blue"></div>
 <div class="idea">
 <p><strong>The idea.</strong> The basic Internet protocols were designed for friendly networks. Many of them <strong>believe any answer they get,
 without proof</strong> (no "cryptographic authentication"): ARP, DNS, DHCP and the IP source address. So an attacker who can send
@@ -1178,6 +1232,11 @@ IP spoofing does <strong>not</strong> give the attacker the reply. Cache poisoni
 </blockquote>
 <hr />
 <h2 id="b3">06:20 Block 3. TCP: handshake, SYN flood, hijacking</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/tcp-conversation.webp" width="1200" height="800" loading="lazy" decoding="async" alt="Two laptops face each other with three messages drawn between them.">
+  <figcaption><strong>Track who speaks at every step</strong>Read the SYN, SYN + ACK, and ACK in order. The acknowledgment number names the next sequence position expected.</figcaption>
+</figure>
+<div class="lesson-board" data-study-board="messages-in-order" data-color="blue"></div>
 <div class="idea">
 <p><strong>The idea.</strong> TCP is like a phone call. Before talking, both sides say hello in <strong>three messages</strong> (the <strong>three-way handshake</strong>)
 and each picks a random <strong>starting number</strong>. After that, every byte sent is numbered. The receiver uses those numbers to place bytes in order. Application authentication is a separate check.
@@ -1265,6 +1324,15 @@ a chance. (The slides' Wi-Fi scenario asks exactly this. [L15 p33])</p>
 <p>Stand up. Drink water. Say out loud: "first match wins; replies go to the spoofed address; SYN flood is availability".</p>
 <hr />
 <h2 id="b4">06:50 Block 4. Denial of service, amplification, and the attack recognition table</h2>
+<figure class="study-diagram">
+  <figcaption><strong>Find the resource that ran out</strong>Availability can fail at several places along a single request.</figcaption>
+  <ol>
+    <li><strong>Network link</strong><span>Traffic fills the link and legitimate packets get dropped.</span></li>
+    <li><strong>Connection queue</strong><span>Too many incomplete connections occupy the waiting slots.</span></li>
+    <li><strong>Application</strong><span>The connection completes, but requests use up the app’s workers.</span></li>
+  </ol>
+</figure>
+<div class="lesson-board" data-study-board="waiting-room" data-color="blue"></div>
 <div class="idea">
 <p><strong>The idea.</strong> <strong>Denial of service (DoS)</strong> = make a service unusable, like blocking a shop door with a crowd. <strong>DDoS (distributed
 DoS)</strong> = the crowd comes from thousands of places at once, usually a <strong>botnet</strong> (many hacked machines the attacker controls).
@@ -1428,6 +1496,11 @@ oversized packet that crashes buggy systems (not a flood).</p>
 <div id="amp-lab" class="lab"></div>
 
 <h2 id="b5">07:15 Block 5. Database access control: SQL, GRANT, REVOKE, views</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/database-access.webp" width="1200" height="800" loading="lazy" decoding="async" alt="A staff badge sits next to a drawer full of cards and a second, locked drawer.">
+  <figcaption><strong>One badge can open one drawer</strong>A role groups privileges. A view limits which rows or columns are visible. A grant option allows a privilege to be passed on.</figcaption>
+</figure>
+<div class="lesson-board" data-study-board="permission-paths" data-color="green"></div>
 <div class="idea">
 <p><strong>The idea.</strong> A <strong>database</strong> keeps data in <strong>tables</strong> (like spreadsheets). A <strong>DBMS</strong> (database management system, e.g. MySQL,
 Oracle) is the program that stores the tables and answers questions written in <strong>SQL</strong>. Whoever <strong>creates</strong> a table <strong>owns</strong> it
@@ -1580,6 +1653,11 @@ obtained <strong>independently</strong> survives a revoke. <strong>RESTRICT fail
 </blockquote>
 <hr />
 <h2 id="b6">07:45 Block 6. Inference and overlapping statistical releases</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/aggregate-report.webp" width="1200" height="800" loading="lazy" decoding="async" alt="Individual ballots go into a locked box beside a public report tile.">
+  <figcaption><strong>The ballots are hidden. The result is public.</strong>Two totals can expose one missing value when the groups differ by exactly one record.</figcaption>
+</figure>
+<div class="lesson-board" data-study-board="overlapping-totals" data-color="green"></div>
 <div class="idea">
 <p><strong>The idea.</strong> A published total can reveal a private fact. If Harbor Night has only one employee and the published reimbursement total is $75, you know how much that employee received. <strong>Inference</strong> means working out a private fact from the information you can see. [L14 pp. 29–46]</p>
 </div>
@@ -1801,6 +1879,11 @@ branch and shift.</p>
 <p>Eat something. While eating, say the attack recognition table (Block 4) out loud once.</p>
 <hr />
 <h2 id="b7">08:35 Block 7. Encryption that works: link vs end-to-end, TLS</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/protected-message.webp" width="1200" height="800" loading="lazy" decoding="async" alt="A letter is visible at both ends of a conveyor and inside a closed case in the middle.">
+  <figcaption><strong>Find where the message becomes readable</strong>An encrypted connection protects data between its endpoints. A proxy that terminates TLS can read the message there.</figcaption>
+</figure>
+<div class="lesson-board" data-study-board="where-readable" data-color="purple"></div>
 <div class="idea">
 <p><strong>The idea.</strong> Encryption puts your message in a locked box. But a locked box is useless if you hand it to the wrong person, or if
 someone can swap the box for another, or re-send an old box. So "secure communication" needs <strong>five</strong> things, not one. <strong>TLS</strong>
@@ -1925,6 +2008,19 @@ the private key).</p>
 </blockquote>
 <hr />
 <h2 id="b8">09:00 Block 8. SSH, VPN, IPsec</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/vpn-tunnel.webp" width="1200" height="800" loading="lazy" decoding="async" alt="An envelope sits inside a purple tunnel case with a separate blue address tag on the outside.">
+  <figcaption><strong>The outside label gets the packet there</strong>With ESP encryption in tunnel mode, the original packet is inside. The new outer IP header stays visible for routing.</figcaption>
+</figure>
+<figure class="study-diagram">
+  <figcaption><strong>Which part of the trip needs protection?</strong>Start by identifying the endpoints and the data the control covers.</figcaption>
+  <ol>
+    <li><strong>TLS</strong><span>Protects traffic between the endpoints of an application connection.</span></li>
+    <li><strong>SSH</strong><span>Protects a remote terminal or other SSH channel.</span></li>
+    <li><strong>IPsec</strong><span>Protects selected IP traffic between configured hosts or gateways.</span></li>
+  </ol>
+</figure>
+<div class="lesson-board" data-study-board="what-is-inside" data-color="purple"></div>
 <div class="idea">
 <p><strong>The idea.</strong> TLS protects one app's connection. <strong>SSH</strong> protects remote logins to a server. <strong>IPsec</strong> protects IP packets for
 <strong>every</strong> app at once, and is the usual way to build a <strong>VPN</strong> (a private tunnel across the public Internet). Pick the tool by
@@ -2103,6 +2199,14 @@ is the <strong>first connection</strong> (TOFU). SSH cannot stop password guessi
 </blockquote>
 <hr />
 <h2 id="b9">09:25 Block 9. RBAC: roles instead of people</h2>
+<figure class="study-diagram study-flow">
+  <figcaption><strong>From account to active privilege</strong>A standing assignment permits a role to be activated for a session.</figcaption>
+  <ol>
+    <li><strong>Assigned roles</strong><span>This example account is permitted to activate Librarian or Auditor.</span></li>
+    <li><strong>Current session</strong><span>Only Librarian is active for this lookup.</span></li>
+    <li><strong>Effective decision</strong><span>Check the permissions of the currently active role for the action.</span></li>
+  </ol>
+</figure>
 <div class="idea">
 <p><strong>The idea.</strong> A hospital has 500 nurses. Giving each nurse 40 permissions one by one is 20,000 entries and a nightmare to update.
 Instead, define a role <strong>"Nurse"</strong> with the 40 permissions and put each nurse in the role. A new nurse = one assignment. That is
@@ -2182,8 +2286,20 @@ RBAC can implement <strong>both</strong> DAC (discretionary) and MAC (mandatory 
 </blockquote>
 <hr />
 <h2 id="b10">09:40 Block 10. Leftovers: NAT, proxies, DMZ, SQL injection, DB integrity</h2>
+<figure class="study-photo">
+  <img src="visual-guide/images/bound-value.webp" width="1200" height="800" loading="lazy" decoding="async" alt="An input value and database instructions travel in separate channels.">
+  <figcaption><strong>Keep instructions and data separate</strong>The SQL statement has a fixed structure. A bound value fills a parameter without becoming part of the SQL syntax.</figcaption>
+</figure>
+<figure class="study-diagram study-branch">
+  <figcaption><strong>A transfer has two valid outcomes</strong>For a $10 transfer from balances of $50 and $20, keep both updates together.</figcaption>
+  <ol>
+    <li><strong>Before</strong><span>The committed balances are $50 and $20.</span></li>
+    <li><strong>Commit</strong><span>Both updates complete, leaving $40 and $30.</span></li>
+    <li><strong>Abort and recover</strong><span>Undo the uncommitted transfer so balances return to $50 and $20.</span></li>
+  </ol>
+</figure>
 <div class="idea">
-<p><strong>The idea.</strong> Five short topics, each worth a definition question. Learn the one-line version of each.</p>
+<p><strong>The idea.</strong> Review five supporting topics. Start by matching each term to the decision it helps you make.</p>
 </div>
 <h3 id="dmz-segmentation-zero-trust-defense-in-depth-l17-p2-3-p21">DMZ, segmentation, zero trust, defense in depth [L17 p2-3, p21]</h3>
 <ul>
@@ -2331,6 +2447,14 @@ design. A DMZ is <strong>semi-trusted</strong>. SQL injection root cause = mixin
 </blockquote>
 <hr />
 <h2 id="b11">10:10 Block 11. Mock exam (30-minute practice)</h2>
+<figure class="study-diagram study-flow">
+  <figcaption><strong>Use the mock as a practice loop</strong>The durations and point totals here are for practice.</figcaption>
+  <ol>
+    <li><strong>Set a timer</strong><span>Use the duration printed at the start of this mock.</span></li>
+    <li><strong>Answer on paper</strong><span>Draw the trace or table before checking any key.</span></li>
+    <li><strong>Check your reasoning</strong><span>Mark the step where your answer went wrong, then retry that problem.</span></li>
+  </ol>
+</figure>
 <p>Set a 30-minute timer and write your answers. Grade with the hidden key. The 54 points and timer are practice settings.</p>
 <p><strong>Part A. Multiple choice (2 points each)</strong></p>
 <p>A1. Which attack requires the attacker to be on the same local network as the victim?
@@ -2424,7 +2548,8 @@ But <strong>C keeps SELECT</strong> through O's direct grant. Final: <strong>onl
 </section>
 
 <section class="view" id="v-sheet" hidden>
-<h1>GOD cheat sheet</h1>
+<h1>Full reference sheet</h1>
+<p class="visual-atlas-link"><a href="#visual-overview">Jump to an illustrated topic</a> or <a href="visual-guide/index.html#visuals">open the visual atlas</a>.</p>
 <p>The full reference: every topic, with recipes, worked examples, traps and an "if the question says X, do Y" lookup (§8). The printable PDF is <a href="pdf/GOD-CHEATSHEET.pdf">here</a>; the two-page print sheet is <a href="pdf/CHEATSHEET-PRINT.pdf">here</a>.</p>
 <p><em>Revised by Codex covering for Claude, December 4, 2026. v3 (Claude, 03:10–03:50): round-2 accuracy fixes D-codex-16 to 28 (firewall direction and state, UDP state, FTP flows, NAT mappings, SYN numbering, attack evidence, link vs end-to-end, SSH hash, ESP/AH coverage, privileges and views, RBAC scope, two-phase update, CIDR /26), an original attack-recognition table, and a direct-disclosure example. Verdicts in DEBATE.md. Course references give lecture and PDF page. [verify] marks an exam detail that needs confirmation.</em></p>
 <hr />
@@ -3995,6 +4120,7 @@ application-level context</strong> (cannot handle dynamically negotiated ports i
 
 <section class="view" id="v-cards" hidden>
 <h1>Flashcards</h1>
+<p class="visual-atlas-link">Stuck on a term? <a href="#visual-overview">Find the topic by picture</a>.</p>
 <p>Read the question, answer out loud, then flip. "Got it" removes the card from the deck (saved in this browser); "Again" moves on and keeps it. Keys: Space = flip, → = again, ← = back, k = got it.</p>
 <div class="chips" id="chips"></div>
 <div class="card" id="card" role="button" tabindex="0" aria-live="polite"></div>
@@ -4004,6 +4130,7 @@ application-level context</strong> (cannot handle dynamically negotiated ports i
 
 <section class="view" id="v-quiz" hidden>
 <h1>Self-grading quiz</h1>
+<p class="visual-atlas-link">If you miss a question, <a href="#visual-overview">revisit its diagram</a> before trying again.</p>
 <p>32 original exam-style questions, different from the mock exam. Click an answer: it is marked at once, with the reason and a link to the block to re-read. Your answers are saved in this browser.</p>
 <p><span class="score" id="qscore"></span> <button type="button" class="btn" id="quiz-reset">Clear answers</button></p>
 <div id="quizbox"></div>
