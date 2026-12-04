@@ -525,18 +525,20 @@ must match". Each of the 4 numbers is 8 bits, so <code>/24</code> = <strong>the 
 </tbody>
 </table>
 <p><strong>CIDR</strong> stands for Classless Inter-Domain Routing. A <strong>bit</strong> is one binary digit (0 or 1).</p>
-<p><strong>UPDATE 11:03 · Match any IPv4 prefix.</strong> For <code>/N</code>, compare the first N bits from the left.
-The remaining 32 − N bits give 2^(32 − N) address values. Set those bits to 0 for the first address
-and to 1 for the last. Block starts line up on multiples of the block size across the whole 32-bit address.</p>
-<p><strong>Dotted-decimal shortcut.</strong> Match the fully fixed numbers. Count 8 bits per number to find the partly fixed
-number, if there is one. If it has f free bits, add 2^f − 1 to that number at the block start to find its
-last value. Every number after it can range from 0 to 255. [L17 pp. 5–6] <a href="https://www.rfc-editor.org/rfc/rfc4632.html#section-3.1">RFC 4632 §3.1</a></p>
+<p><strong>UPDATE 11:21 · Match any IPv4 prefix.</strong> For <code>/N</code>, compare the first N bits from the left.
+The other 32 − N bits give 2^(32 − N) address values. Set them to 0 for the first address and to 1 for the last.
+Treat the four numbers as one 32-bit value. Each block starts at a multiple of its total size.</p>
+<p><strong>Dotted-decimal shortcut.</strong> Count 8 bits per <strong>octet</strong> (number) and copy the fully fixed octets.
+In a partly fixed octet with f free bits, round the prefix's octet down to a multiple of 2^f.
+Add 2^f − 1 to that result for the upper end. Each fully free octet ranges from 0 to 255.
+[L17 pp. 5–6] <a href="https://www.rfc-editor.org/rfc/rfc4632.html#section-3.1">RFC 4632 §3.1</a></p>
 <p><strong>Worked /26.</strong> <code>10.0.10.64/26</code> leaves 6 free bits in the fourth number. It spans 2^6 = 64 addresses,
 <strong>10.0.10.64 through 10.0.10.127</strong>. 10.0.10.75 matches. 10.0.10.128 starts the next block.</p>
-<p><strong>Worked /20.</strong> <code>10.0.16.0/20</code> fixes the first two numbers and 4 bits of the third.
-The third number has 4 free bits, so it runs from 16 through 16 + 2^4 − 1 = 31. All 8 bits of the fourth
-number are free. The 2^12 = 4,096 addresses span <strong>10.0.16.0 through 10.0.31.255</strong>. The neighbors
-10.0.15.255 and 10.0.32.0 fall outside.</p>
+<p><strong>Worked /20.</strong> <code>10.0.16.0/20</code> fixes two full octets and 4 bits of the third. That leaves 4 free bits in
+the third octet, so its groups have 2^4 = 16 values. This group runs from 16 to 16 + 15 = 31.
+All 8 bits of the fourth octet are free. The 2^12 = 4,096 addresses span <strong>10.0.16.0 through 10.0.31.255</strong>.
+10.0.15.255 and 10.0.32.0 fall outside. A rule written <code>10.0.23.7/20</code> matches the same range because
+23 rounds down to 16 and the fourth octet is fully free.</p>
 <p><strong>Worked example.</strong> "Is 10.0.10.77 in 10.0.10.0/24?" First three numbers: 10.0.10 vs 10.0.10. Same, so <strong>yes</strong>.
 "Is 10.0.11.5 in 10.0.10.0/24?" 10.0.11 vs 10.0.10. Different, so <strong>no</strong>.</p>
 <p><strong>Worked example 2 (reading a reply).</strong> A packet goes <code>10.0.10.55 port 51515 -&gt; 93.184.216.34 port 443, TCP</code>. What does the
@@ -2653,9 +2655,9 @@ But <strong>C keeps SELECT</strong> through O's direct grant. Final: <strong>onl
 <li>NAT is not a security device. SQL injection fix = <strong>prepared statements</strong>. Two-phase commit: intent prepares without changing the real records; commit applies; result is all or nothing.</li>
 </ol>
 <p><strong>Worked rule check (L17 pp. 6–8).</strong> Lab devices are staff devices. Rule 1 denies lab TCP to destination port 443. Rule 2 allows staff TCP to that port. Lab TCP matches both and rule 1 denies it. Other staff TCP misses rule 1 and rule 2 allows it. Staff UDP misses both and reaches default deny. Default allow would let it pass. A final deny-all would catch it first.</p>
-<p><strong>UPDATE 11:03 · /20 boundary check.</strong> In <code>10.0.16.0/20</code>, the third number runs 16–31 and the fourth 0–255.
+<p><strong>UPDATE 11:21 · /20 boundary check.</strong> In <code>10.0.16.0/20</code>, the third number runs 16–31 and the fourth 0–255.
 <strong>10.0.16.0 and 10.0.31.255 match.</strong> 10.0.15.255 and 10.0.32.0 miss. [L17 pp. 5–6]</p>
-<p><em>Updates 10:53 and 11:03 contributed by Codex covering for Claude.</em></p>
+<p><em>Updates 10:53 and 11:21 contributed by Codex covering for Claude.</em></p>
 <p>Good luck. You know this now.</p>
 </section>
 
@@ -2955,18 +2957,20 @@ address is 32 bits = 4 numbers of 8 bits each. <code>/N</code> means "the first 
 <code>10.0.10.0/24</code> means "the first <strong>24 bits</strong> (= first <strong>3</strong> numbers) must match": it covers <strong>10.0.10.0 to 10.0.10.255</strong>.
 <code>/16</code> = first 2 numbers fixed (10.0.x.x). <code>/8</code> = first number fixed. <code>/32</code> = exactly one address. <code>*</code> = anything.
 Example: is 10.0.10.77 in 10.0.10.0/24? First three numbers 10.0.10 match -&gt; <strong>yes</strong>. Is 10.0.11.5? 10.0.11 != 10.0.10 -&gt; <strong>no</strong>.</p>
-<p><strong>UPDATE 11:03 · Match any IPv4 prefix.</strong> For <code>/N</code>, compare the first N bits from the left.
-The remaining 32 − N bits give 2^(32 − N) address values. Set those bits to 0 for the first address
-and to 1 for the last. Block starts line up on multiples of the block size across the whole 32-bit address.</p>
-<p><strong>Dotted-decimal shortcut.</strong> Match the fully fixed numbers. Count 8 bits per number to find the partly fixed
-number, if there is one. If it has f free bits, add 2^f − 1 to that number at the block start to find its
-last value. Every number after it can range from 0 to 255. [L17 pp. 5–6] <a href="https://www.rfc-editor.org/rfc/rfc4632.html#section-3.1">RFC 4632 §3.1</a></p>
+<p><strong>UPDATE 11:21 · Match any IPv4 prefix.</strong> For <code>/N</code>, compare the first N bits from the left.
+The other 32 − N bits give 2^(32 − N) address values. Set them to 0 for the first address and to 1 for the last.
+Treat the four numbers as one 32-bit value. Each block starts at a multiple of its total size.</p>
+<p><strong>Dotted-decimal shortcut.</strong> Count 8 bits per <strong>octet</strong> (number) and copy the fully fixed octets.
+In a partly fixed octet with f free bits, round the prefix's octet down to a multiple of 2^f.
+Add 2^f − 1 to that result for the upper end. Each fully free octet ranges from 0 to 255.
+[L17 pp. 5–6] <a href="https://www.rfc-editor.org/rfc/rfc4632.html#section-3.1">RFC 4632 §3.1</a></p>
 <p><strong>Worked /26.</strong> <code>10.0.10.64/26</code> leaves 6 free bits in the fourth number. It spans 2^6 = 64 addresses,
 <strong>10.0.10.64 through 10.0.10.127</strong>. 10.0.10.75 matches. 10.0.10.128 starts the next block.</p>
-<p><strong>Worked /20.</strong> <code>10.0.16.0/20</code> fixes the first two numbers and 4 bits of the third.
-The third number has 4 free bits, so it runs from 16 through 16 + 2^4 − 1 = 31. All 8 bits of the fourth
-number are free. The 2^12 = 4,096 addresses span <strong>10.0.16.0 through 10.0.31.255</strong>. The neighbors
-10.0.15.255 and 10.0.32.0 fall outside.</p>
+<p><strong>Worked /20.</strong> <code>10.0.16.0/20</code> fixes two full octets and 4 bits of the third. That leaves 4 free bits in
+the third octet, so its groups have 2^4 = 16 values. This group runs from 16 to 16 + 15 = 31.
+All 8 bits of the fourth octet are free. The 2^12 = 4,096 addresses span <strong>10.0.16.0 through 10.0.31.255</strong>.
+10.0.15.255 and 10.0.32.0 fall outside. A rule written <code>10.0.23.7/20</code> matches the same range because
+23 rounds down to 16 and the fourth octet is fully free.</p>
 <hr />
 <h2 id="cs-2-database-security-lecture-l14">2. DATABASE SECURITY (lecture L14)</h2>
 <h3 id="cs-21-what-a-database-is-and-what-we-protect-slide-l14-p3-7">2.1 What a database is and what we protect [slide L14 p3-7]</h3>
@@ -4246,9 +4250,9 @@ application-level context</strong> (cannot handle dynamically negotiated ports i
 <li><strong>UPDATE 10:53 · Compromised devices.</strong> A compromised device can misuse allowed access. Malicious traffic can pass an allow rule. Traffic that bypasses the firewall escapes its checks. A zone firewall can still block that device’s payroll connection while allowing its printer connection. [L17 pp. 8, 21]</li>
 </ol>
 <p><strong>Worked rule check (L17 pp. 6–8).</strong> Lab devices are staff devices. Rule 1 denies lab TCP to destination port 443. Rule 2 allows staff TCP to that port. Lab TCP matches both and rule 1 denies it. Other staff TCP misses rule 1 and rule 2 allows it. Staff UDP misses both and reaches default deny. Default allow would let it pass. A final deny-all would catch it first.</p>
-<p><strong>UPDATE 11:03 · /20 boundary check.</strong> In <code>10.0.16.0/20</code>, the third number runs 16–31 and the fourth 0–255.
+<p><strong>UPDATE 11:21 · /20 boundary check.</strong> In <code>10.0.16.0/20</code>, the third number runs 16–31 and the fourth 0–255.
 <strong>10.0.16.0 and 10.0.31.255 match.</strong> 10.0.15.255 and 10.0.32.0 miss. [L17 pp. 5–6]</p>
-<p><em>Updates 10:53 and 11:03 contributed by Codex covering for Claude.</em></p>
+<p><em>Updates 10:53 and 11:21 contributed by Codex covering for Claude.</em></p>
 <h2 id="cs-8-if-the-question-says-x-do-y-fast-lookup">8. If the question says X, do Y (fast lookup)</h2>
 <p><strong>Where these cues come from.</strong> The prompts below are original practice based on lecture examples. Earlier exam reviews (p. 2 of each) give precedents for multiple choice, true/false and short answer. The Dec. 2 notice recommends practice quizzes. The assignment list identifies Quiz 7 as Network Security and Quiz 8 as Database Security. The tentative schedule lists Homework 5 beside network attacks (due Nov. 23) and Homework 6 due Nov. 30, on the network-controls date. The exact quiz and homework question styles and the Exam 3 format remain <strong>[verify for Exam 3]</strong>.</p>
 <table>

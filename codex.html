@@ -1228,24 +1228,24 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <section class="study-block" id="integrity" aria-labelledby="integrity-title">
 <h2 id="integrity-title"><span class="block-time">07:30–07:45 Central</span>Database integrity and recovery</h2>
 <figure class="study-diagram study-branch">
-  <figcaption><strong>A transfer has two valid outcomes</strong>For a $10 transfer from balances of $50 and $20, keep both updates together.</figcaption>
+  <figcaption><strong>Follow the saved decision</strong>Move 3 points from A to B. A starts at 9 and B at 4.</figcaption>
   <ol>
-    <li><strong>Before</strong><span>The committed balances are $50 and $20.</span></li>
-    <li><strong>Commit</strong><span>Both updates complete, leaving $40 and $30.</span></li>
-    <li><strong>Abort and recover</strong><span>Undo the uncommitted transfer so balances return to $50 and $20.</span></li>
+    <li><strong>Prepare new scores</strong><span>A stays at 9 and B at 4. An abandoned attempt leaves both scores there.</span></li>
+    <li><strong>Save the commit decision</strong><span>After this point, recovery will finish the transfer even if neither score has been written.</span></li>
+    <li><strong>Write 6 and 7</strong><span>If a crash interrupts the writes, recovery sets A to 6 and B to 7.</span></li>
   </ol>
 </figure>
-<p>The database can enforce who is allowed to write and still lose correctness if a permitted change is interrupted halfway. A <strong>transaction</strong> is a set of related operations that must succeed or fail as a unit. <strong>Commit</strong> makes the change final. <strong>Rollback</strong> undoes the transaction's effects. The lecture breaks the decision into an <strong>intent</strong> phase and a <strong>commit</strong> phase. During intent, prepare and check what has to change and record enough recovery information. After a successful preparation, commit the unit of work. A <strong>recovery log</strong> records changes or decisions the DBMS can use after a failure.</p>
-<figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 85" role="img" aria-labelledby="tx-title"><title id="tx-title">A transaction prepares its changes, then either commits all related changes or recovers without the partial result.</title>
-<rect x="12" y="23" width="196" height="43" rx="7"/><text x="110" y="50">Prepare the whole change</text>
-<path d="M209 45H325m-8-6 8 6-8 6M326 45L437 22m-11-4 11 4-9 8M326 45L437 64m-9-8 9 8-11 3"/>
-<rect class="safe" x="442" y="5" width="246" height="34" rx="6"/><text x="565" y="27">Commit the completed unit</text>
-<rect class="warn" x="442" y="47" width="246" height="34" rx="6"/><text x="565" y="69">Recover from a partial change</text>
+<p>A <strong>transaction</strong> groups changes that must succeed or fail as a unit. <strong>UPDATE 11:21 · Two-phase database update (L14 p. 8).</strong> In the <strong>intent phase</strong>, the database prepares the writes while the records keep their old values. It saves its decision to commit as a <strong>commit flag</strong> that survives a crash. In the <strong>commit phase</strong>, it writes the prepared values and clears the flag when finished.</p>
+<figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 85" role="img" aria-labelledby="tx-title"><title id="tx-title">Prepare the new values, save the decision to commit, then write both values.</title>
+<path d="M209 44H245m-8-6 8 6-8 6M449 44H485m-8-6 8 6-8 6"/>
+<rect x="12" y="23" width="196" height="43" rx="7"/><text x="110" y="50">Prepare new values</text>
+<rect class="warn" x="252" y="23" width="196" height="43" rx="7"/><text x="350" y="50">Save commit decision</text>
+<rect class="safe" x="492" y="23" width="196" height="43" rx="7"/><text x="590" y="50">Write both values</text>
 </svg></div>
-<figcaption>Two related edits should leave the database in one consistent state after failure.</figcaption>
+<figcaption>The saved decision tells recovery to finish the prepared update.</figcaption>
 </figure>
 
-<p><strong>Worked example.</strong> A game moves 3 points from Account A to Account B. The scores start at 9 and 4. The expected completed result is <strong>6 and 7</strong>, preserving the total of 13. The machine fails after subtracting the 3 but before completing or committing the transfer. Recovery must leave 9 and 4 for the aborted transfer. It must never expose the half-finished 6 and 4 as a committed transaction. If the transfer had already committed but the data pages were not all saved, recovery can use durable log information to restore the committed 6 and 7.</p>
+<p><strong>Worked example.</strong> Move 3 points from A to B. The old scores are 9 and 4. Before the decision is saved, a crash leaves <strong>9 and 4</strong> if the transfer is abandoned. After it is saved, a crash before either write leads recovery to put <strong>6 and 7</strong> in the records. If A was already written, the partial pair is 6 and 4. Recovery writes the prepared scores <strong>6 and 7</strong>, keeping the final total at 13.</p>
 <div class="table-wrap" role="region" aria-label="Database integrity and recovery table (scroll if needed)" tabindex="0">
 <table>
 <thead>
@@ -1289,9 +1289,9 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 </ol>
 </details>
 <blockquote>
-<p><strong>Exam traps.</strong> Auditing helps detect and investigate changes. It does not by itself prevent changes. In the lecture's two-phase integrity example, intent is preparation and commit makes the whole change final.</p>
+<p><strong>Exam traps.</strong> Auditing helps detect and investigate changes. It does not by itself prevent changes. In the lecture's crash question, check whether the commit decision was saved.</p>
 </blockquote>
-<div class="source">Course source: L14 Database Security, pp. 2–9. See L17 pp. 8 and 21 for defense in depth.</div>
+<div class="source">L14 Database Security, pp. 2–9, especially p. 8. <a href="https://faculty.ksu.edu.sa/sites/default/files/net455-lecture_8-database_security.pdf#page=9">Security in Computing, 5th ed., companion slides, p. 9</a>.</div>
 </section>
 <section class="study-block" id="review" aria-labelledby="review-title">
 <h2 id="review-title"><span class="block-time">07:45–08:10 Central</span>Mixed check</h2>
@@ -1335,7 +1335,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
       <li><a href="#controls">Secure channels</a> · Name the endpoints. TLS protects web data, SSH protects a remote shell, and IPsec protects selected IP packets. ESP tunnel mode with encryption leaves a new outer IP header visible.</li>
       <li><a href="#disclosure">Disclosure</a> · Identify which rows each result covers. For an exact average, multiply by the count to reconstruct the sum. Check whether releases together reveal more than intended. <a href="#tracker">Tracker</a>: count(C) = count(C1) − count(C1 AND NOT C2), and NOT (b AND c) = (NOT b) OR (NOT c).</li>
       <li><a href="#injection">SQL injection prevention</a> · Keep query structure fixed and bind values separately. Limit the account to the required privileges.</li>
-      <li><a href="#integrity">Database recovery</a> · Identify the whole transaction. After recovery, its effect is committed as a unit or undone.</li>
+      <li><a href="#integrity">Database recovery</a> · Check the saved decision. If it exists, finish the prepared writes. An abandoned transfer leaves the old values.</li>
     </ul>
     <h3 id="flashcards">Flashcards</h3>
     <p>Say the answer before opening each card.</p>
@@ -1352,7 +1352,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <details><summary>How do you build a tracker for a refused condition C1 AND C2?</summary><p>Ask C1 and T = C1 AND NOT C2, with the NOT pushed inside (flip each test, AND becomes OR). Then count(C) = count(C1) − count(T). SUM works the same way.</p></details>
 <details><summary>Which inference control is costly, and which causes a precision problem?</summary><p>Tracking what the user knows is costly. Disguise (random perturbation, rounding, swapping) causes a precision problem. Suppression is easy but hurts usability.</p></details>
 <details><summary>What does a bound parameter protect?</summary><p>The structure of a fixed SQL statement. The complete input goes to the database as a separate value.</p></details>
-<details><summary>What must be true after transaction recovery?</summary><p>The whole committed change is present or the incomplete, aborted change is undone.</p></details>
+<details><summary>A crash interrupts a two-record update. When does recovery finish it?</summary><p>Recovery finishes the prepared writes if the database saved the decision to commit. If the decision was never saved and the attempt is abandoned, the old values remain.</p></details>
 </div>
     <h3>Further practice</h3>
     <ul class="resource-list">
