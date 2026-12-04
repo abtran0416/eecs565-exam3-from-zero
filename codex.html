@@ -1288,7 +1288,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
     <li><strong>Write 6 and 7</strong><span>If a crash interrupts the writes, recovery sets A to 6 and B to 7.</span></li>
   </ol>
 </figure>
-<p>A <strong>transaction</strong> groups changes that must succeed or fail as a unit. <strong>UPDATE 11:21 · Two-phase database update (L14 p. 8).</strong> In the <strong>intent phase</strong>, the database prepares the writes while the records keep their old values. It saves its decision to commit as a <strong>commit flag</strong> that survives a crash. In the <strong>commit phase</strong>, it writes the prepared values and clears the flag when finished.</p>
+<p>A <strong>transaction</strong> groups changes that must succeed or fail as a unit. <strong>UPDATE 13:11:</strong> this is called <strong>atomicity</strong>. <strong>UPDATE 11:21 · Two-phase database update (L14 p. 8).</strong> In the <strong>intent phase</strong>, the database prepares the writes while the records keep their old values. It saves its decision to commit as a <strong>commit flag</strong> that survives a crash. In the <strong>commit phase</strong>, it writes the prepared values and clears the flag when finished.</p>
 <figure class="dg"><div class="diagram-scroll" role="region" aria-label="Diagram (scroll if needed)" tabindex="0"><svg viewBox="0 0 700 85" role="img" aria-labelledby="tx-title"><title id="tx-title">Prepare the new values, save the decision to commit, then write both values.</title>
 <path d="M209 44H245m-8-6 8 6-8 6M449 44H485m-8-6 8 6-8 6"/>
 <rect x="12" y="23" width="196" height="43" rx="7"/><text x="110" y="50">Prepare new values</text>
@@ -1502,7 +1502,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
     <div class="exam-note">
 <p><strong>50-minute practice timer · 100 practice points · Answer on separate paper.</strong></p>
 <p>For this practice run, use one double-sided letter-size sheet and work without a calculator. Spend <strong>8 minutes</strong> on A, <strong>10</strong> on B, <strong>29</strong> on C, and <strong>3</strong> checking your work. Keep the answer key closed until the timer ends.</p>
-<p><strong>UPDATE 05:48 · Exam 3 lecture window.</strong> Friday, December 4, noon–12:50 p.m. Central (Dec. 2 course announcement and <a href="https://classes.ku.edu/Classes/CourseSearch.action?classesSearchText=EECS%20565&amp;searchTerm=4269">KU Fall 2026 class 20012</a>). Eaton 2, allotted working time, question formats, and aid rules remain <strong>[verify for Exam 3]</strong>. This mock follows the earlier reviews (Exam 1 and 2, p. 2 of each) and uses original questions and point weights. <strong>UPDATE 06:41.</strong> The evidence in A3 and C5 has been clarified.</p>
+<p><strong>UPDATE 05:48 · Exam 3 lecture window.</strong> Friday, December 4, noon–12:50 p.m. Central (Dec. 2 course announcement and <a href="https://classes.ku.edu/Classes/CourseSearch.action?classesSearchText=EECS%20565&amp;searchTerm=4269">KU Fall 2026 class 20012</a>). Eaton 2, allotted working time, question formats, and aid rules remain <strong>[verify for Exam 3]</strong>. This mock follows the earlier reviews (Exam 1 and 2, p. 2 of each) and uses original questions and point weights. <strong>UPDATE 06:41.</strong> The evidence in A3 and C5 has been clarified. <strong>UPDATE 13:11 · Answer-key audit.</strong> A8 and B1 now cite the slides, and C5(c) names the failed HTTPS connection.</p>
 </div>
 <h3 id="mock-a-multiple-choice-20-points">A · Multiple choice (20 points)</h3>
 <p>Choose one answer per item. Each correct answer is worth 2 points.</p>
@@ -1768,7 +1768,7 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <p>A shared DNS resolver caches a forged address for <code>portal.example</code> and later serves it to a browser. The browser refuses HTTPS after checking a trusted certificate that names only <code>other.example</code>. Two offices also need to protect selected IP traffic between their gateways and hide the original host addresses on the internet path.</p>
 <p>a. What attack occurred? What detail shows how it can affect later clients?</p>
 <p>b. Why does the browser refuse this server even though its certificate has a trusted issuer?</p>
-<p>c. Does this failed login path establish a protected connection to <code>portal.example</code> or restore the resolver's correct answer? State both outcomes.</p>
+<p>c. Does this failed HTTPS connection attempt establish a protected connection to <code>portal.example</code> or restore the resolver's correct answer? State both outcomes.</p>
 <p>d. What control lets a validating resolver reject forged data for a correctly signed DNS zone? What property does that control check?</p>
 <p>e. Which IPsec protocol and mode can meet the two offices' requirement? Name which IP addresses remain visible across the internet.</p>
 <h4 id="mock-c6-harden-a-database-backed-web-service-10-points">C6 · Harden a database-backed web service (10 points)</h4>
@@ -1792,13 +1792,13 @@ SELECT COUNT(*), SUM(Reimbursement) FROM Staff
 <p><strong>A5. C.</strong> Each side uses its temporary key material and the peer's public share to derive a shared secret. The certificate serves a different role in authenticating the server.</p>
 <p><strong>A6. B.</strong> The refund permission comes from Manager, so it is absent from this session's effective permissions.</p>
 <p><strong>A7. D.</strong> Decryption exposes plaintext at the relay before the next link encrypts it.</p>
-<p><strong>A8. A.</strong> Atomicity treats the two changes as one unit that succeeds or rolls back.</p>
+<p><strong>A8. A.</strong> Atomicity treats the two changes as one unit that succeeds or rolls back. <strong>UPDATE 13:11.</strong> The slides never use the word <em>atomicity</em>. L14 p. 8 teaches the same all-or-nothing idea as the two-phase update. The other three choices are security goals, not transaction properties.</p>
 <p><strong>A9. C.</strong> GET and POST are HTTP methods. The proxy must interpret application data to distinguish them.</p>
 <p><strong>A10. B.</strong> Dropping flood traffic upstream prevents that traffic from consuming capacity on the access link.</p>
 </div>
 <div>
 <h4 id="mock-b-true-or-false">B · True or false</h4>
-<p><strong>B1. False.</strong> An ACK flag is a field in a packet. Connection tracking compares the packet against stored flow state.</p>
+<p><strong>B1. False.</strong> An ACK flag is a field in a packet. Connection tracking compares the packet against stored flow state. <strong>UPDATE 13:11.</strong> L17 p. 15 names ACK scanning as a weakness of stateless rules that admit packets because the ACK flag is set. A stateful firewall checks its state table instead (L17 p. 9).</p>
 <p><strong>B2. True.</strong> The administrator can change who holds a role while the role keeps its permissions. <strong>UPDATE 11:39.</strong> L14 p. 25 calls both assignments static relative to session activation. Page 28 calls user–role assignment dynamic as jobs change.</p>
 <p><strong>B3. False.</strong> Released aggregates can leak information in combination even when each group passes the size threshold.</p>
 <p><strong>B4. True.</strong> A resolver can reuse a cached response for later clients until it expires or is removed. The cache entry alone leaves the attacker's on-path or off-path position unknown (L15 pp. 5, 20).</p>
