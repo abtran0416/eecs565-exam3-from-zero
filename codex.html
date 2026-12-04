@@ -696,7 +696,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <h3 id="ipsec-fields-title">UPDATE 05:58 · Read all four IPsec layouts (L16 pp. 16-19)</h3>
 <p><strong>Worked example.</strong> Two weather stations exchange readings. The stations apply transport mode. Their gateways apply tunnel mode. Read the IPv4 packet between peers. ESP uses encryption and integrity. The payload carries the readings. The ESP trailer holds padding and related fields.</p>
 <table>
-<thead><tr><th scope="col">Mode</th><th scope="col">Readable IP addresses</th><th scope="col">Encrypted fields</th><th scope="col">Integrity check covers</th></tr></thead>
+<thead><tr><th scope="col">Mode</th><th scope="col">Visible IPs</th><th scope="col">Encrypted fields</th><th scope="col">Integrity check covers</th></tr></thead>
 <tbody>
 <tr><th scope="row">AH transport</th><td>Stations</td><td>None</td><td>Eligible original IP header fields, AH header, payload</td></tr>
 <tr><th scope="row">AH tunnel</th><td>Gateways and stations</td><td>None</td><td>Eligible outer IP header fields, AH header, whole inner packet</td></tr>
