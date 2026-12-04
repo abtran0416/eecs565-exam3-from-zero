@@ -584,6 +584,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <p><strong>Exam traps.</strong> Holding read access does not confer the right to grant it. A view limits what it exposes. Existing access to the underlying table can still reveal the underlying data. A slide-worded true/false item such as “With CASCADE, grants made by the revokee are also revoked” is <strong>True</strong> (L14 p. 19). If a problem specifies another grant path, trace read access and grant authority through each surviving path.</p>
 </blockquote>
 <p class="source">Course source: L14 Database Security, pp. 10–28. <a href="https://www.postgresql.org/docs/current/sql-revoke.html">PostgreSQL REVOKE reference</a></p>
+<p><strong>UPDATE 06:46 practice.</strong> <a href="#column-grants">Trace a table-wide grant and a column grant</a> in the extra drill.</p>
 <section id="rbac-session" aria-labelledby="rbac-session-title">
 <h3 id="rbac-session-title">UPDATE 06:20 · Find the permissions in one session</h3>
 <p><strong>Worked example.</strong> A checkout account has Submitter (submit requests) and Approver (approve requests). Only Approver inherits Viewer’s read permission. <strong>Dynamic separation of duties</strong> allows both assignments and blocks turning both roles on in one session.</p>
@@ -603,6 +604,31 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <p>(1) Approver inherits read access from Viewer. (2) <strong>No.</strong> <strong>Static separation of duties</strong> allows only one assignment.</p>
 </details>
 <p class="source">L14 Database Security, pp. 25–28. <a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=916402#page=8">NIST RBAC model, §§5.1–5.2</a>.</p>
+</section>
+<section id="column-grants" aria-labelledby="column-grants-title">
+<h3 id="column-grants-title">UPDATE 06:46 · Limit an update to one column</h3>
+<p><strong>Worked example (PostgreSQL).</strong> The <code>stock</code> table has <code>bin_id</code> (a unique bin number), <code>on_hand</code> (quantity) and <code>unit_cost</code>. The <code>inventory_app</code> account should be able to look up a bin number and set its quantity. Its only grants on <code>stock</code> are <code>SELECT (bin_id)</code> and table-wide <code>UPDATE</code>.</p>
+<p>The owner tries <code>REVOKE UPDATE (unit_cost) ON stock FROM inventory_app</code>. The account can still change <code>unit_cost</code> through the table-wide grant. To narrow what it can change, the owner removes that grant and gives back only the required column privilege:</p>
+<pre><code class="language-sql">REVOKE UPDATE ON stock FROM inventory_app;
+GRANT UPDATE (on_hand) ON stock TO inventory_app;
+</code></pre>
+<p>For both updates below, use <code>WHERE bin_id = 7</code>. The account can read <code>bin_id</code> for the row test. Then check each column after <code>SET</code>:</p>
+<ul>
+<li><code>SET on_hand = 12</code> works because the account can write <code>on_hand</code>.</li>
+<li><code>SET unit_cost = 12</code> is denied because the account lacks <code>UPDATE</code> on <code>unit_cost</code>.</li>
+</ul>
+<ol>
+<li>What extra privilege would the app need for <code>SET on_hand = on_hand + 1</code> with the same row test?</li>
+<li>Does <code>UPDATE (on_hand)</code> limit the app to bin 7?</li>
+</ol>
+<details>
+<summary>Reveal both column privilege answers</summary>
+<ol>
+<li><code>SELECT (on_hand)</code>. Adding 1 reads the old quantity before writing the new one.</li>
+<li>No. The grant limits the column the account can change. Limiting which rows it can change requires a row access rule.</li>
+</ol>
+</details>
+<p class="source">Course source: L14 Database Security, pp. 17–20. <a href="https://www.postgresql.org/docs/current/sql-grant.html">PostgreSQL GRANT</a> · <a href="https://www.postgresql.org/docs/current/sql-update.html">PostgreSQL UPDATE</a></p>
 </section>
 </section>
 <section class="study-block" id="attacks" aria-labelledby="attacks-title">
