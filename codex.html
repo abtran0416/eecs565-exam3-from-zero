@@ -161,7 +161,7 @@ li + li { margin-top: .24rem; }
 .hero-map svg { width: 100%; height: auto; display: block; font-family: var(--heading); fill: var(--ink); }
 .hero-map figcaption { font-size: .85rem; margin-top: .5rem; color: var(--muted); }
 main { padding-bottom: 2.5rem; }
-section, #top { scroll-margin-top: 4.35rem; }
+section, #top, #cidr-rule-order { scroll-margin-top: 4.35rem; }
 .study-block, .study-tools, .study-plan, .exam { min-width: 0; margin: 1.45rem 0; background: var(--card); border: 1px solid var(--line); border-radius: .95rem; padding: clamp(.95rem, 3.3vw, 1.7rem); }
 .study-plan { margin-top: 1.25rem; }
 .exam-info { color: var(--muted); }
@@ -442,7 +442,7 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <blockquote>
 <p><strong>Exam traps.</strong> A packet's ACK flag, which marks an acknowledgment, is only a bit in the packet. It cannot replace a record of a permitted connection. A basic packet filter checks TCP ports like 80 (usual for HTTP) or 443 (usual for HTTPS). A port match tells you what number is in the header. Identifying the application takes additional evidence (L17 pp. 5, 15).</p>
 </blockquote>
-<div class="source">Course source: L17 Firewalls, pp. 2–21, especially pp. 5–15.</div>
+<div class="source">Course source: L17 Firewalls, pp. 2–21, especially pp. 5–15. <a href="#cidr-rule-order">Practice a /27 rule.</a></div>
 <h3 id="nat-reply">UPDATE 06:08 · Trace a NAT reply and check the firewall</h3>
 <p>Two TCP clients contact <code>198.51.100.34:443</code>. NAT saves a <strong>mapping</strong> between each inside and public endpoint.</p>
 <div class="table-wrap nat-map" role="region" aria-label="NAT endpoint mappings" tabindex="0">
@@ -474,6 +474,47 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <summary>Reveal NAT answers</summary>
 <p><strong>1.</strong> Port 62042 maps to <code>10.42.6.26:51420</code>. The NAT in L17's example drops 62043 because it has no mapping. <strong>2.</strong> No. The firewall still denies the new connection. See L17 pp. 16–17. <a href="https://www.rfc-editor.org/rfc/rfc3022.html#section-2.2">RFC 3022 §2.2</a> · <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf#page=25">NIST SP 800-41 §3.2</a></p>
 </details>
+<h3 id="cidr-rule-order">UPDATE 06:15 · Match a /27 range and read rules in order</h3>
+<p>A <strong>prefix</strong> is the starting part of an IP address. In <code>10.42.6.64/27</code>, the first 27 of 32 IPv4 bits are fixed. That leaves 5 bits, so the block contains <strong>2⁵ = 32 address values</strong>. The first three numbers stay <code>10.42.6</code>, and the last number runs from <strong>64 through 95</strong> (<code>64 + 32 − 1</code>).</p>
+<p>Rules 1 and 2 apply to outbound TCP to <code>198.51.100.34</code> on destination port <code>443</code>. Read the rows from the top and stop at the first match.</p>
+<div class="table-wrap" role="region" aria-label="Ordered firewall rules" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Source IP</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>10.42.6.70</code> (one address)</td>
+<td>Deny</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>10.42.6.64/27</code></td>
+<td>Allow</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Any remaining packet</td>
+<td>Deny</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Worked example.</strong> A packet with those outbound TCP fields comes from <code>10.42.6.70</code>. Its source fits both rows 1 and 2. <strong>Rule 1 denies it</strong> because that row comes first.</p>
+<ol>
+<li>With those same TCP fields, what happens to packets from <code>10.42.6.94</code> and <code>10.42.6.97</code>?</li>
+<li>If the range allow rule moves above the single-address deny rule, what happens to the original packet from <code>10.42.6.70</code>?</li>
+</ol>
+<details>
+<summary>Reveal prefix and rule-order answers</summary>
+<p><strong>1.</strong> <code>.94</code> is inside 64–95, so rule 2 allows it. <code>.97</code> is outside, so rule 3 denies it. <strong>2.</strong> The range allow is now the first match, so <code>.70</code> is allowed.</p>
+</details>
+<p>Course source: L17 Firewalls, pp. 4–8. <a href="https://www.rfc-editor.org/rfc/rfc4632.html#section-3.1">RFC 4632 §3.1</a></p>
 </section>
 <section class="study-block" id="permissions" aria-labelledby="permissions-title">
 <h2 id="permissions-title"><span class="block-time">05:25–05:50 Central</span>Database privileges, views, and roles</h2>
