@@ -244,6 +244,10 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
   .bar a { padding-inline: .33rem; font-size: .79rem; }
   .schedule li { grid-template-columns: 1.15rem 3rem minmax(0, 1fr); gap: .45rem; padding-inline: .5rem; }
   .schedule .weight { grid-column: 3; margin-top: -.35rem; }
+  #ipsec-fields table { table-layout: fixed; font-size: .875rem; line-height: 1.25; }
+  #ipsec-fields th, #ipsec-fields td { padding: .32rem; overflow-wrap: anywhere; }
+  #ipsec-fields thead th:first-child { width: 22%; }
+  #ipsec-fields thead th:last-child { width: 32%; }
 }
 @media print {
   body { color: #000; background: #fff; font-size: 10pt; }
@@ -687,7 +691,26 @@ footer { border-top: 1px solid var(--line); padding: 1rem 0 1.5rem; color: var(-
 <blockquote>
 <p><strong>Exam traps.</strong> A TLS certificate authenticates the server during a verified handshake. A user login is separate. A VPN protects selected traffic. WPA2/WPA3 protects the Wi-Fi hop. DNSSEC validates signed DNS data. QUIC combines a transport protocol with cryptographic protection.</p>
 </blockquote>
-<p class="source">Course source: L16 Network Controls, pp. 2–21. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4">TLS 1.3 authentication</a> · <a href="https://www.rfc-editor.org/rfc/rfc4302.html">IPsec AH</a> · <a href="https://www.rfc-editor.org/rfc/rfc4303.html#section-3.3.2">IPsec ESP</a></p>
+<p class="source">Course source: L16 Network Controls, pp. 2–21. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4">TLS 1.3 authentication</a> · <a href="https://www.rfc-editor.org/rfc/rfc4302.html#section-3.3.3">RFC 4302, AH coverage</a> · <a href="https://www.rfc-editor.org/rfc/rfc4303.html#section-2">RFC 4303, ESP coverage</a></p>
+<section id="ipsec-fields" aria-labelledby="ipsec-fields-title">
+<h3 id="ipsec-fields-title">UPDATE 05:58 · Read all four IPsec layouts (L16 pp. 16-19)</h3>
+<p><strong>Worked example.</strong> Two weather stations exchange readings. The stations apply transport mode. Their gateways apply tunnel mode. Read the IPv4 packet between peers. ESP uses encryption and integrity. The payload carries the readings. The ESP trailer holds padding and related fields.</p>
+<table>
+<thead><tr><th scope="col">Mode</th><th scope="col">Readable IP addresses</th><th scope="col">Encrypted fields</th><th scope="col">Integrity check covers</th></tr></thead>
+<tbody>
+<tr><th scope="row">AH transport</th><td>Stations</td><td>None</td><td>Eligible original IP header fields, AH header, payload</td></tr>
+<tr><th scope="row">AH tunnel</th><td>Gateways and stations</td><td>None</td><td>Eligible outer IP header fields, AH header, whole inner packet</td></tr>
+<tr><th scope="row">ESP transport</th><td>Stations</td><td>Payload and ESP trailer</td><td>ESP header, payload and ESP trailer</td></tr>
+<tr><th scope="row">ESP tunnel</th><td>Gateways</td><td>Whole inner packet and ESP trailer</td><td>ESP header, whole inner packet and ESP trailer</td></tr>
+</tbody>
+</table>
+<p><strong>How to mark a packet.</strong> In tunnel mode, put a new outer IP header first. Keep the original header with its payload inside. Mark encryption and integrity separately. The readable ESP header still gets an integrity check. AH checks exposed fields that stay fixed or change predictably. Routers can decrease IPv4 Time to Live (TTL), a hop limit, without failing AH verification.</p>
+<p><strong>Quick checks.</strong> (1) Which tunnel layout encrypts station addresses, and which addresses stay readable? (2) In AH tunnel mode, are the original addresses readable and checked?</p>
+<details>
+<summary>Reveal both IPsec answers</summary>
+<p>(1) <strong>Encrypted ESP tunnel.</strong> Gateway addresses stay readable. (2) <strong>Yes to both.</strong> AH checks the readable inner packet for changes.</p>
+</details>
+</section>
 </section>
 <section class="study-block" id="disclosure" aria-labelledby="disclosure-title">
 <h2 id="disclosure-title"><span class="block-time">06:55–07:15 Central</span>Database disclosure and inference</h2>
